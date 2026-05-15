@@ -97,5 +97,4 @@ Frontend sneaker ecommerce experience
 ## Connect With Me
 
 * LinkedIn: linkedin.com/in/mayureshkhamkar
-* Portfolio: mayureshkhamkar.vercel.app
 * Email: [mayureshkhamkar16@gmail.com](mailto:mayureshkhamkar16@gmail.com)
