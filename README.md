@@ -26,10 +26,8 @@ I'm especially interested in:
 ### Frontend
 
 * React
-* TypeScript
 * JavaScript
 * HTML5
-* CSS3
 * Tailwind CSS
 
 ### Backend
