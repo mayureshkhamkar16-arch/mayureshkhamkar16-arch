@@ -169,13 +169,13 @@
     node.animate(keyframes, { fill: 'backwards', easing: SPRING, ...opts });
   }
 
-  function buildFlower(x, h, lean, delay) {
+  function buildFlower(x, h, lean, delay, parent = garden) {
     const set = pick(PETAL_SETS);
     const short = h < 200;
     const type = short ? pick(['daisy', 'cosmos', 'tulip']) : pick(['cosmos', 'cosmos', 'daisy', 'tulip']);
     const size = short ? rand(26, 36) : rand(34, 48);
 
-    const root = el('g', { transform: `translate(${x} 700)` }, garden);
+    const root = el('g', { transform: `translate(${x} 700)` }, parent);
     const flower = el('g', { class: 'flower' }, root);
     flower.addEventListener('animationend', () => flower.classList.remove('wiggle'));
     flower.addEventListener('click', () => flower.classList.add('wiggle'));
@@ -211,10 +211,12 @@
       grow(leaf, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 700, delay: delay + stemMs * t });
     }
 
-    // head
     const head = el('g', { transform: `translate(${lean} ${-h})` }, flower);
-    const bloomAt = delay + stemMs - 120;
+    buildHead(head, type, size, set, delay + stemMs - 120);
+    return root;
+  }
 
+  function buildHead(head, type, size, set, bloomAt) {
     if (type === 'tulip') {
       const parts = [[-22, set.edge], [22, set.edge], [0, set.fill]];
       parts.forEach(([rot, fill], i) => {
@@ -222,7 +224,7 @@
         const p = el('path', { class: 'petal', d: petalPath(size * 1.05, size * 0.5), fill, stroke: set.edge, 'stroke-width': 1 }, g);
         grow(p, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 800, delay: bloomAt + i * 90 });
       });
-      return root;
+      return;
     }
 
     const layers = type === 'daisy'
@@ -240,7 +242,6 @@
     }
     const center = el('circle', { class: 'bud', r: size * 0.24, fill: '#f3c35f', stroke: '#d9a23d', 'stroke-width': 1.5 }, head);
     grow(center, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 600, delay: bloomAt + k * 35 });
-    return root;
   }
 
   const planted = [];
@@ -742,7 +743,45 @@
     showLine(nextLine());
     yay.showModal();
     confetti();
+    bloomBackground();
     yay.addEventListener('close', () => URL.revokeObjectURL(url), { once: true });
+  }
+
+  // Behind the celebration: a garden grows from the bottom, and flower heads keep blooming and fading.
+  function bloomBackground() {
+    const yg = $('yayGarden');
+    yg.replaceChildren();
+    // viewBox matches the screen's shape so the garden spans the full width without stretching
+    const vw = Math.max(400, (700 * yg.clientWidth) / yg.clientHeight);
+    yg.setAttribute('viewBox', `0 0 ${vw} 700`);
+    const n = Math.max(14, Math.min(40, Math.round(vw / 45)));
+    const mid = Math.min(vw * 0.26, 380); // keep the middle low so the message stays readable
+    const xs = Array.from({ length: n }, (_, i) => 20 + i * ((vw - 40) / (n - 1)) + rand(-15, 15)).sort(() => Math.random() - 0.5);
+    xs.forEach((x, i) => {
+      const center = Math.abs(x - vw / 2) < mid;
+      buildFlower(x, center ? rand(90, 200) : rand(220, 560), rand(-30, 30), 150 + i * (1800 / n), yg);
+    });
+
+    const bg = $('yayBloom');
+    bg.replaceChildren();
+    const w = bg.clientWidth, h = bg.clientHeight;
+    bg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const addHead = (delay) => {
+      const g = el('g', { transform: `translate(${rand(20, w - 20)} ${rand(20, h * 0.7)}) rotate(${rand(0, 360)})` }, bg);
+      buildHead(g, pick(['daisy', 'cosmos', 'cosmos']), rand(16, 34), pick(PETAL_SETS), delay);
+      return g;
+    };
+    if (reduceMotion) { for (let i = 0; i < 10; i++) addHead(0); return; }
+
+    clearInterval(bloomBackground.t);
+    bloomBackground.t = setInterval(() => {
+      if (!yay.open) return clearInterval(bloomBackground.t);
+      if (bg.childElementCount > 22) return;
+      const g = addHead(0);
+      // live a few seconds, then fade away
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: rand(3200, 5200), fill: 'forwards' })
+        .onfinish = () => g.remove();
+    }, 420);
   }
 
   $('yayNext').addEventListener('click', () => {

@@ -47,7 +47,7 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Dancing+Script:wght@600&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23e48499'><circle cx='16' cy='8' r='6'/><circle cx='24' cy='16' r='6'/><circle cx='16' cy='24' r='6'/><circle cx='8' cy='16' r='6'/></g><circle cx='16' cy='16' r='5' fill='%23f3c35f'/></svg>">
 </head>
 <body data-name="<?= $e($name) ?>" data-msg="<?= $e($msg) ?>" data-from="<?= $e($from) ?>">
@@ -118,6 +118,8 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   </dialog>
 
   <dialog id="yay" class="yay" aria-labelledby="yayTitle">
+    <svg id="yayBloom" class="yay-bloom" aria-hidden="true"></svg>
+    <svg id="yayGarden" class="yay-garden" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
     <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
     <div class="yay-inner">
       <p class="eyebrow" id="yayTitle">saved to your device</p>
@@ -168,6 +170,6 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <?php if ($hasSong): ?>
     <audio id="song" src="<?= $e(SONG_FILE) ?>" preload="auto" loop></audio>
   <?php endif; ?>
-  <script src="assets/js/app.js?v=4" defer></script>
+  <script src="assets/js/app.js?v=5" defer></script>
 </body>
 </html>
