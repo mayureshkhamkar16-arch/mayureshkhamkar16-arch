@@ -2,9 +2,7 @@
 
 <img src="assets/hero.svg" width="100%" alt="Mayuresh Khamkar, Software Developer. Full stack, AI agents, motion graphics, logo and brand design, UI and UX." />
 
-<br/><br/>
-
-<img src="https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&weight=400&size=15&pause=1500&color=8B949E&center=true&vCenter=true&width=600&lines=I+build+products%2C+not+just+pages;Full+stack+systems+that+survive+production;AI+agents+that+actually+get+used;Motion+graphics+and+brand+identity;Interfaces+people+remember" alt="I build products not just pages. Full stack systems that survive production. AI agents that actually get used. Motion graphics and brand identity. Interfaces people remember." />
+<img src="assets/marquee.svg" width="100%" alt="React, TypeScript, Next.js, Tailwind, Python, PHP, Django, Flask, MySQL, Firebase, Google Cloud, Vercel, AI agents, motion graphics, brand design, UI and UX." />
 
 <br/>
 
