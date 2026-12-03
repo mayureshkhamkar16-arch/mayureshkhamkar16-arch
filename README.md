@@ -1,10 +1,10 @@
 <div align="center">
 
-# Mayuresh Khamkar
+<img src="assets/hero.svg" width="100%" alt="Mayuresh Khamkar, Software Developer. Full stack, AI agents, motion graphics, logo and brand design, UI and UX." />
 
-**Full Stack Developer**
+<br/><br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&weight=400&size=15&pause=1400&color=8B949E&center=true&vCenter=true&width=560&lines=React+%2B+TypeScript+frontend+engineering;PHP+%2F+Python+APIs+and+data+modelling;Production+e-commerce+systems;Accessible%2C+responsive%2C+SEO-first+interfaces" alt="React and TypeScript frontend engineering, PHP and Python APIs, production e-commerce systems, accessible responsive SEO-first interfaces" />
+<img src="https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&weight=400&size=15&pause=1500&color=8B949E&center=true&vCenter=true&width=600&lines=I+build+products%2C+not+just+pages;Full+stack+systems+that+survive+production;AI+agents+that+actually+get+used;Motion+graphics+and+brand+identity;Interfaces+people+remember" alt="I build products not just pages. Full stack systems that survive production. AI agents that actually get used. Motion graphics and brand identity. Interfaces people remember." />
 
 <br/>
 
@@ -12,23 +12,130 @@
 [![Email](https://img.shields.io/badge/Email-21262D?style=flat-square&logo=maildotru&logoColor=C9D1D9)](mailto:mayureshkhamkar16@gmail.com)
 [![Repositories](https://img.shields.io/badge/Repositories-21262D?style=flat-square&logo=github&logoColor=C9D1D9)](https://github.com/mayureshkhamkar?tab=repositories)
 
-</div>
+<img src="assets/divider.svg" width="100%" alt="" />
 
----
+</div>
 
 ## About
 
-I build scalable web applications end to end, from schema design to the last pixel. React and TypeScript on the front, PHP and Python APIs behind it, deployed on Vercel and cloud or cPanel infrastructure.
+I am a software developer who works across the whole product, not one slice of it. Architecture and database design, APIs, the frontend, the brand it wears, and the motion that makes it feel alive.
 
-My priority is work that survives production: correct edge cases, real error states, secure defaults, and interfaces that hold up on every breakpoint.
+Most developers hand off the design. Most designers hand off the build. I do both, which means the thing that ships is the thing that was intended.
 
-Recently completed the **HENNGE Frontend Engineering Challenge** in React and TypeScript, covering accessibility improvements, dynamic form validation, API integration, authentication handling, and production-grade error management.
+Right now I build production e-commerce and B2B platforms, conversational AI agents, and accessibility-focused applications.
 
-**Interests:** frontend engineering, full stack development, modern UI/UX, API architecture, AI-powered web experiences.
+<div align="center"><img src="assets/divider.svg" width="100%" alt="" /></div>
 
----
+## What I Do
 
-## Tech Stack
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Engineering**
+
+Full stack web applications. API architecture, authentication, payment flows, data modelling, cloud deployment and release workflows.
+
+</td>
+<td width="33%" valign="top">
+
+**AI and Automation**
+
+Conversational agents, workflow automation, and AI-assisted features wired into real products rather than demos.
+
+</td>
+<td width="33%" valign="top">
+
+**Design and Motion**
+
+Logo and brand identity, UI and UX design, motion graphics and animated product visuals. Design system to shipped interface.
+
+</td>
+</tr>
+</table>
+
+<div align="center"><img src="assets/divider.svg" width="100%" alt="" /></div>
+
+## Selected Work
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### SignBridge
+
+**Real-time accessible video communication**
+
+Video communication platform with sign-language recognition, built so deaf and hard-of-hearing users are not an afterthought. Real-time stream handling, recognition pipeline and an accessibility-first interface.
+
+`Python` `Machine Learning` `WebRTC` `Accessibility`
+
+</td>
+<td width="50%" valign="top">
+
+### WhatsApp AI Agent
+
+**Conversational commerce and support agent**
+
+An AI agent that handles enquiries and orders over WhatsApp in natural language, with structured intent handling and fallbacks so real conversations do not dead-end.
+
+`Python` `WhatsApp Cloud API` `LLM` `Automation`
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### IndusAgrii
+
+**B2B and B2C agriculture commerce platform**
+
+Farm-direct import and export platform. Dynamic product system, order management, payment integration and an admin console the team actually runs the business on.
+
+`PHP` `MySQL` `JavaScript` `Payments`
+
+</td>
+<td width="50%" valign="top">
+
+### Editeum
+
+**Marketplace for editors and creators**
+
+Two-sided marketplace with profiles, listings, and a structured matching flow between clients and editors.
+
+`React` `API Architecture` `Auth`
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### LearnHub
+
+**Learning platform with quiz engine**
+
+Course delivery, quiz system, progress tracking and result analytics for learners and instructors.
+
+`Python` `Django` `MySQL`
+
+</td>
+<td width="50%" valign="top">
+
+### Sneak Freak
+
+**Motion-driven sneaker storefront**
+
+Frontend e-commerce experience built around motion. Scroll-driven reveals, product detail interactions, responsive down to the smallest breakpoint.
+
+`React` `Tailwind CSS` `Motion`
+
+</td>
+</tr>
+</table>
+
+<div align="center"><img src="assets/divider.svg" width="100%" alt="" /></div>
+
+## Stack
 
 <div align="center">
 
@@ -57,91 +164,30 @@ Recently completed the **HENNGE Frontend Engineering Challenge** in React and Ty
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-21262D?style=flat-square&logo=cloudinary&logoColor=C9D1D9)
 ![Git](https://img.shields.io/badge/Git-21262D?style=flat-square&logo=git&logoColor=C9D1D9)
 
+###### Design and Motion
+
+![Logo and Brand Identity](https://img.shields.io/badge/Logo_and_Brand_Identity-21262D?style=flat-square)
+![Motion Graphics](https://img.shields.io/badge/Motion_Graphics-21262D?style=flat-square)
+![UI and UX Design](https://img.shields.io/badge/UI_and_UX_Design-21262D?style=flat-square)
+![Design Systems](https://img.shields.io/badge/Design_Systems-21262D?style=flat-square)
+![SVG Animation](https://img.shields.io/badge/SVG_Animation-21262D?style=flat-square)
+
 </div>
 
----
+<div align="center"><img src="assets/divider.svg" width="100%" alt="" /></div>
 
-## Experience
-
-**Full Stack Developer** · Trade & Triune
-`Sep 2025 - Present`
-
-<details open>
-<summary><b>Scope of work</b></summary>
-
-<br/>
-
-- **Full-stack web applications**: architecture, implementation and deployment
-- **API integrations**: third-party services, payment flows, structured error handling
-- **Authentication systems**: session handling, role-based access, secure defaults
-- **Dynamic product systems**: catalogue, pricing and inventory-aware storefronts
-- **Cloud deployment workflows**: DNS, SSL, CDN, release and rollback paths
-
-</details>
-
----
-
-## Selected Projects
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**IndusAgrii**
-
-B2B and B2C agriculture import-export platform. Farm-direct commerce with a dynamic product system, order management and admin tooling.
-
-`PHP` `MySQL` `JavaScript` `Payments`
-
-</td>
-<td width="50%" valign="top">
-
-**Editeum**
-
-Marketplace for editors and creators. Two-sided platform with profiles, listings and a structured client-to-editor matching flow.
-
-`React` `API Architecture` `Auth`
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-**LearnHub**
-
-Educational platform with quiz and learning systems. Course delivery, quiz engine, progress tracking and result analytics.
-
-`Python` `Django` `MySQL`
-
-</td>
-<td width="50%" valign="top">
-
-**Sneak Freak**
-
-Frontend sneaker e-commerce experience. Motion-driven storefront with scroll-triggered reveals and detailed product interactions.
-
-`React` `Tailwind CSS` `Motion`
-
-</td>
-</tr>
-</table>
-
----
-
-## GitHub Activity
+## Activity
 
 <div align="center">
 
-<img height="150" src="https://github-readme-stats.vercel.app/api?username=mayureshkhamkar&show_icons=true&include_all_commits=true&count_private=true&hide_border=true&hide_title=true&bg_color=00000000&title_color=6E7681&icon_color=6E7681&text_color=6E7681" alt="GitHub statistics" />
+<img height="150" src="https://github-readme-stats.vercel.app/api?username=mayureshkhamkar&show_icons=true&include_all_commits=true&count_private=true&hide_border=true&hide_title=true&bg_color=00000000&icon_color=6E7681&text_color=6E7681&title_color=6E7681" alt="GitHub statistics" />
 <img height="150" src="https://github-readme-stats.vercel.app/api/top-langs/?username=mayureshkhamkar&layout=compact&langs_count=8&hide_border=true&hide_title=true&bg_color=00000000&text_color=6E7681" alt="Most used languages" />
 
 </div>
 
 <!--
 OPTIONAL, contribution graph animation.
-This is the only real "motion" GitHub allows beyond animated SVG: a generated
-SVG committed by a GitHub Action. Add .github/workflows/snake.yml using
-Platane/snk, let it run once, then uncomment the block below.
+Add .github/workflows/snake.yml using Platane/snk, let it run once, then uncomment.
 
 <div align="center">
   <picture>
@@ -151,18 +197,19 @@ Platane/snk, let it run once, then uncomment the block below.
 </div>
 -->
 
----
+<div align="center"><img src="assets/divider.svg" width="100%" alt="" /></div>
 
-## Currently Learning
+## Currently Going Deeper On
 
-| Area | Reason |
+| Area | Why |
 | :--- | :--- |
 | Advanced React Patterns | Composition, render strategy, state co-location at scale |
 | TypeScript | Type-safe contracts across UI, API and data layers |
 | Next.js | SSR and ISR, routing, SEO-first rendering |
+| AI Agent Architecture | Tool use, memory, guardrails and evaluation for production agents |
 | Scalable Frontend Architecture | Module boundaries, design systems, long-term maintainability |
 
----
+<div align="center"><img src="assets/divider.svg" width="100%" alt="" /></div>
 
 ## How I Build
 
@@ -180,11 +227,25 @@ Platane/snk, let it run once, then uncomment the block below.
 
 </details>
 
----
+<details>
+<summary><b>Design principles</b></summary>
+
+<br/>
+
+- **Hierarchy before decoration.** If the eye does not know where to go first, nothing else matters.
+- **Motion with a job.** Every animation explains a state change or it gets cut.
+- **One system, not one screen.** Type scale, spacing and colour decided once, applied everywhere.
+- **Restraint reads as premium.** Fewer colours, more precision.
+
+</details>
 
 <div align="center">
 
-Open to frontend and full stack roles, collaborations and difficult problems.
+<img src="assets/divider.svg" width="100%" alt="" />
+
+<br/>
+
+**Open to software engineering roles, collaborations and genuinely hard problems.**
 
 [linkedin.com/in/mayureshkhamkar](https://linkedin.com/in/mayureshkhamkar) · [mayureshkhamkar16@gmail.com](mailto:mayureshkhamkar16@gmail.com)
 
