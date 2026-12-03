@@ -8,7 +8,7 @@ const SONG_TITLE = '3rd of December';
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
 
 /** Keep letters (any script), marks, spaces, dot, apostrophe, hyphen. Max 20 chars. */
 function clean_name(string $raw): string
@@ -27,6 +27,7 @@ function clean_msg(string $raw): string
 
 $name   = clean_name((string)($_GET['name'] ?? ''));
 $msg    = clean_msg((string)($_GET['msg'] ?? ''));
+$from   = clean_name((string)($_GET['from'] ?? ''));
 $e      = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 $title  = $name !== '' ? "A little something for {$name}" : 'A little something for you';
 $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
@@ -46,10 +47,10 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Dancing+Script:wght@600&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23e48499'><circle cx='16' cy='8' r='6'/><circle cx='24' cy='16' r='6'/><circle cx='16' cy='24' r='6'/><circle cx='8' cy='16' r='6'/></g><circle cx='16' cy='16' r='5' fill='%23f3c35f'/></svg>">
 </head>
-<body data-name="<?= $e($name) ?>" data-msg="<?= $e($msg) ?>">
+<body data-name="<?= $e($name) ?>" data-msg="<?= $e($msg) ?>" data-from="<?= $e($from) ?>">
   <div class="grain" aria-hidden="true"></div>
   <canvas id="petals" class="petals" aria-hidden="true"></canvas>
 
@@ -99,7 +100,10 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
         there's a note for you
       </button>
       <div class="actions">
-        <button id="save" class="btn" type="button">Save as photo</button>
+        <button id="save" class="btn" type="button">
+          <span>Download it</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <button id="share" class="btn btn-ghost" type="button">Make one for someone</button>
       </div>
       <button id="again" class="link" type="button">try another name</button>
@@ -109,7 +113,25 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <dialog id="letter" class="sheet letter" aria-labelledby="letterTitle">
     <p class="eyebrow" id="letterTitle">a little note</p>
     <p id="letterText" class="letter-text"></p>
+    <p class="sig letter-sig"></p>
     <form method="dialog"><button class="btn" type="submit">Close</button></form>
+  </dialog>
+
+  <dialog id="yay" class="yay" aria-labelledby="yayTitle">
+    <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+    <div class="yay-inner">
+      <p class="eyebrow" id="yayTitle">saved to your device</p>
+      <figure class="polaroid">
+        <img id="yayImg" alt="Your sweater and flowers keepsake" width="1080" height="1350">
+        <figcaption id="yayCap" class="script"></figcaption>
+      </figure>
+      <p id="yayLine" class="yay-line" aria-live="polite"></p>
+      <p class="sig yay-sig"></p>
+      <div class="actions">
+        <button id="yayNext" class="btn btn-ghost" type="button">Another one</button>
+        <form method="dialog"><button class="btn" type="submit">Close</button></form>
+      </div>
+    </div>
   </dialog>
 
   <dialog id="maker" class="sheet" aria-labelledby="makerTitle">
@@ -122,7 +144,11 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
       </label>
       <label class="field">
         <span class="label">Your note <small>(optional)</small></span>
-        <textarea id="makerMsg" maxlength="160" rows="3" placeholder="Write something sweet…"></textarea>
+        <textarea id="makerMsg" maxlength="160" rows="3" placeholder="A kind word, a wish, a little advice…"></textarea>
+      </label>
+      <label class="field">
+        <span class="label">From <small>(your name, optional)</small></span>
+        <input id="makerFrom" type="text" maxlength="20" autocomplete="off">
       </label>
       <p id="makerError" class="error" role="alert" hidden>Add their name first</p>
       <div class="actions">
@@ -142,6 +168,6 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <?php if ($hasSong): ?>
     <audio id="song" src="<?= $e(SONG_FILE) ?>" preload="auto" loop></audio>
   <?php endif; ?>
-  <script src="assets/js/app.js?v=3" defer></script>
+  <script src="assets/js/app.js?v=4" defer></script>
 </body>
 </html>

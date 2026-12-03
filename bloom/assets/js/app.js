@@ -29,13 +29,53 @@
   const cleanMsg = (raw) => Array.from(raw.replace(/[\p{Cc}\s]+/gu, ' ').trim()).slice(0, 160).join('');
 
   const giftMsg = cleanMsg(document.body.dataset.msg || '');
+  const giftFrom = cleanName(document.body.dataset.from || '');
 
-  function giftUrl(name, msg) {
+  function giftUrl(name, msg, from) {
     const u = new URL(location.pathname, location.origin);
     u.searchParams.set('name', name);
     if (msg) u.searchParams.set('msg', msg);
+    if (from) u.searchParams.set('from', from);
     return u;
   }
+
+  // Warm, big-sibling tone. Shuffled deck so lines don't repeat until all are seen.
+  const KIND_LINES = [
+    'You are doing better than you think. Keep going.',
+    'Some flowers bloom a little later. They are still flowers.',
+    'Be gentle with yourself. You are still growing.',
+    'You don\'t have to be perfect to be amazing.',
+    'Every expert was once a beginner. Start anyway.',
+    'Mistakes just mean you are trying. Keep trying.',
+    'Bad days are just chapters, not the whole story.',
+    'Keep your heart kind and your dreams big.',
+    'Your future self is already proud of you.',
+    'Small steps every day still take you very far.',
+    'Eat well, sleep on time, and drink your water.',
+    'Rest is not lazy. Take care of yourself.',
+    'Ask questions. Curious people go far.',
+    'Be loud about the things you love.',
+    'Never let anyone make you feel small. You were made to bloom.',
+    'Read good books, keep good friends, dream big dreams.',
+    'Your kindness matters more than you know.',
+    'The sun comes back every morning. So can you.',
+    'Hard work and a good heart will take you anywhere.',
+    'Be the kind of friend you would want to have.',
+    'Wear your name proudly. It suits you.',
+    'A cozy sweater for a cozy soul.',
+    'On cold days, remember there are people rooting for you.',
+    'Learn one new thing today, even if it is tiny.',
+    'Laugh often. Life is better that way.',
+    'Believe in yourself the way your family believes in you.',
+    'Stay curious, stay kind, and stay you.',
+    'Whatever you are working on, you have got this.',
+  ];
+  let deck = [];
+  const nextLine = () => {
+    if (!deck.length) deck = [...KIND_LINES].sort(() => Math.random() - 0.5);
+    return deck.pop();
+  };
+  const signature = () => (giftFrom ? `with good wishes, ${giftFrom}` : 'from someone who is always cheering for you');
 
   const graphemes = (s) =>
     'Segmenter' in Intl
@@ -506,7 +546,7 @@
     const id = ++runId;
     currentName = name;
     document.title = `For ${name}`;
-    history.replaceState(null, '', giftUrl(name, giftMsg).search);
+    history.replaceState(null, '', giftUrl(name, giftMsg, giftFrom).search);
 
     intro.classList.add('leaving');
     await new Promise((r) => setTimeout(r, reduceMotion ? 0 : 500));
@@ -553,7 +593,8 @@
   const letter = $('letter');
   const letterText = $('letterText');
   $('envelope').addEventListener('click', () => {
-    const text = giftMsg || 'You make the world softer just by being in it. Never forget how loved you are.';
+    const text = giftMsg || nextLine();
+    letter.querySelector('.letter-sig').textContent = signature();
     letter.showModal();
     letterText.setAttribute('aria-label', text);
     if (reduceMotion) { letterText.textContent = text; return; }
@@ -612,7 +653,7 @@
     const name = cleanName(makerName.value);
     if (!name) { makerError.hidden = false; makerName.focus(); return; }
     maker.close();
-    shareUrl(giftUrl(name, cleanMsg(makerMsg.value)).href, `For ${name}`);
+    shareUrl(giftUrl(name, cleanMsg(makerMsg.value), cleanName($('makerFrom').value)).href, `For ${name}`);
   });
 
   /* ---------- save as photo (1080x1350, Instagram portrait) ---------- */
@@ -654,19 +695,108 @@
     }
 
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-    const file = new File([blob], `sweater-for-${currentName.replace(/\s+/g, '-')}.png`, { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: `For ${currentName}` }); return; }
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = file.name;
+    a.href = url;
+    a.download = `sweater-for-${currentName.replace(/\s+/g, '-')}.png`;
+    document.body.appendChild(a);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    showToast('Saved to your photos');
+    a.remove();
+    return url;
   }
 
-  $('save').addEventListener('click', () => savePhoto().catch((err) => {
-    if (err && err.name !== 'AbortError') showToast("Couldn't save. Try a screenshot instead.");
-  }));
+  const saveBtn = $('save');
+  saveBtn.addEventListener('click', async () => {
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    try {
+      celebrate(await savePhoto());
+    } catch {
+      showToast("Couldn't save. Try a screenshot instead.");
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  /* ---------- the big thank-you moment after download ---------- */
+  const yay = $('yay');
+  const yayLine = $('yayLine');
+
+  function showLine(text) {
+    yayLine.replaceChildren();
+    yayLine.setAttribute('aria-label', text);
+    text.split(' ').forEach((w, i) => {
+      const s = document.createElement('span');
+      s.className = 'w';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = w;
+      s.style.animationDelay = `${500 + i * 70}ms`;
+      yayLine.append(s, ' ');
+    });
+  }
+
+  function celebrate(url) {
+    $('yayImg').src = url;
+    $('yayCap').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    yay.querySelector('.yay-sig').textContent = signature();
+    showLine(nextLine());
+    yay.showModal();
+    confetti();
+    yay.addEventListener('close', () => URL.revokeObjectURL(url), { once: true });
+  }
+
+  $('yayNext').addEventListener('click', () => {
+    showLine(nextLine());
+    const r = $('yayNext').getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top, 10);
+  });
+
+  // Two cannons from the bottom corners, hearts + petals + dots, then gravity.
+  function confetti() {
+    if (reduceMotion) return;
+    const c = $('confetti');
+    const ctx = c.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = c.clientWidth, h = c.clientHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const colors = ['#e48499', '#f7a8b8', '#b9566f', '#cdb4f0', '#fbc4a6', '#8fae8e', '#f3c35f'];
+    const heart = new Path2D('M0 3.5C-1.8 1-4.5 1.2-4.5 -1.2-4.5 -3 -2.6 -4.2-1 -3.2L0 -2.3 1 -3.2C2.6 -4.2 4.5 -3 4.5 -1.2 4.5 1.2 1.8 1 0 3.5z');
+    const parts = [];
+    for (let i = 0; i < 170; i++) {
+      const left = i % 2 === 0;
+      const a = (left ? -Math.PI / 3 : (-2 * Math.PI) / 3) + rand(-0.35, 0.35);
+      const v = rand(11, 19) * Math.min(1.35, h / 800 + 0.45);
+      parts.push({
+        x: left ? 0 : w, y: h, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        r: rand(4, 8), rot: rand(0, 6), vr: rand(-0.2, 0.2), kind: i % 3, color: pick(colors), delay: i < 120 ? 0 : 25,
+      });
+    }
+    let frame = 0;
+    const tick = () => {
+      if (!yay.open) return ctx.clearRect(0, 0, w, h);
+      frame++;
+      ctx.clearRect(0, 0, w, h);
+      let alive = 0;
+      for (const p of parts) {
+        if (frame < p.delay) { alive++; continue; }
+        p.vy += 0.22; p.vx *= 0.99; p.vy *= 0.99;
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if (p.y > h + 20) continue;
+        alive++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.kind === 0) { ctx.scale(p.r / 4, p.r / 4); ctx.fill(heart); }
+        else if (p.kind === 1) { ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); }
+        ctx.restore();
+      }
+      if (alive) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 
   sweater.addEventListener('click', () => {
     sweater.classList.remove('hug');
