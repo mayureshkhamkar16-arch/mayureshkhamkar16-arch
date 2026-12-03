@@ -1,43 +1,431 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mayuresh Khamkar — Portfolio Profile</title>
+<meta charset="utf-8" />
+<title>Mayuresh Khamkar — profile sheets</title>
 <style>
-:root{--paper:#f6f3ec;--ink:#16181d;--muted:#6b6962;--accent:#b8431f;--blue:#255fc5;--line:#ded8cc}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
-main{max-width:1200px;margin:40px auto;padding:0 28px}
-header{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:30px;border-bottom:1px solid var(--line);padding:24px 0 38px}
-.kicker{font:12px ui-monospace,monospace;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
-h1{font-size:clamp(56px,9vw,112px);line-height:.88;letter-spacing:-.075em;margin:52px 0 22px}
-h1 span{color:var(--accent)}.role{font:14px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
-.intro{font:22px/1.5 Georgia,serif;color:var(--muted);max-width:520px}
-.hero-art{width:100%;max-width:520px;display:block;margin:auto;filter:drop-shadow(0 22px 25px #2d4e681c)}
-.motion{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:34px 0;border-bottom:1px solid var(--line)}
-.motion img{width:180px;border-radius:50%;mix-blend-mode:multiply}
-section{padding:38px 0;border-bottom:1px solid var(--line)}
-h2{font-size:30px;letter-spacing:-.04em;margin:0 0 22px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-article{background:#fbf9f5;padding:24px;border:1px solid var(--line);min-height:170px}
-article b{color:var(--accent);font:12px ui-monospace,monospace;letter-spacing:.15em}
-footer{padding:30px 0;color:var(--muted);font:12px ui-monospace,monospace;letter-spacing:.12em}
-@media(max-width:760px){header{grid-template-columns:1fr}.hero-art{max-width:340px}.grid{grid-template-columns:1fr}.motion{flex-direction:column;align-items:flex-start}}
+/* ============================================================
+   FONTS
+   Self-contained: no CDN, no FOUT, no external dependency.
+   ============================================================ */
+@font-face {
+  font-family: 'Caveat'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('fonts/caveat-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caveat'; font-style: normal; font-weight: 600; font-display: block;
+  src: url('fonts/caveat-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Architects Daughter'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('fonts/architects-daughter-400.woff2') format('woff2');
+}
+
+/* ============================================================
+   TOKENS
+   Three colours only. Everything else is a neutral derived
+   from the paper. Restraint is the whole point.
+   ============================================================ */
+:root {
+  --paper:   #F4F1EA;   /* warm bone, not sterile white */
+  --card:    #FBF9F5;   /* a lighter sheet laid on top */
+  --ink:     #16181D;   /* 15.74:1 on paper, AAA */
+  --accent:  #B8431F;   /* terracotta, 4.82:1 on paper, AA */
+  --muted:   #6E6A62;   /* 4.77:1 on paper, AA */
+  --hair:    #DBD5C8;
+  --hair-2:  #E7E2D8;
+
+  --sans: 'Inter Display', 'Inter', system-ui, sans-serif;
+  --mono: 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, monospace;
+  --serif:'Lora', Georgia, serif;
+  --hand: 'Caveat', cursive;
+  --hand2:'Architects Daughter', cursive;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #2b2b2b;
+  padding: 40px;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   SHEET
+   A sheet of paper, not a web card. Torn right edge, grain,
+   plate grid, and an accent bleed down the binding edge.
+   ============================================================ */
+.sheet {
+  position: relative;
+  width: 1200px;
+  background: var(--paper);
+  margin-bottom: 44px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* drafting grid + paper grain, both barely there */
+.sheet::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right,  rgba(22,24,29,.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22,24,29,.028) 1px, transparent 1px),
+    repeating-linear-gradient(104deg, rgba(22,24,29,.016) 0 1px, transparent 1px 4px);
+  background-size: 40px 40px, 40px 40px, auto;
+}
+
+/* binding edge, torn down its inner side */
+.bleed {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 16px; z-index: 3;
+  background: var(--accent);
+  clip-path: polygon(
+    0 0, 72% 0, 64% 4%, 78% 9%, 62% 15%, 76% 21%, 66% 27%, 80% 33%,
+    64% 39%, 77% 45%, 63% 51%, 79% 57%, 65% 63%, 76% 69%, 62% 75%,
+    78% 81%, 66% 87%, 75% 93%, 64% 97%, 72% 100%, 0 100%
+  );
+}
+
+.inner { position: relative; z-index: 2; padding: 62px 70px 54px 88px; }
+
+/* ============================================================
+   HAND DRAWN PRIMITIVES
+   No SVG. A flat ellipse border reads as a drawn line because
+   the stroke bows slightly, the way a hand does.
+   ============================================================ */
+.rule-hand {
+  height: 9px;
+  border-top: 1.6px solid var(--hair);
+  border-radius: 50%;
+  transform: rotate(-.18deg);
+}
+.rule-hand.ink { border-top-color: var(--ink); }
+
+/* a circle sketched around something, deliberately out of round */
+.circle-hand {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 49% 51% 47% 53% / 56% 44% 56% 44%;
+  transform: rotate(-5deg);
+  opacity: .85;
+  pointer-events: none;
+}
+
+/* washi tape holding a cutout down */
+.tape {
+  position: absolute;
+  width: 112px; height: 27px;
+  background: rgba(184,67,31,.17);
+  border-left: 1px solid rgba(184,67,31,.26);
+  border-right: 1px solid rgba(184,67,31,.26);
+  clip-path: polygon(0 10%, 100% 0, 98% 94%, 2% 100%);
+  z-index: 6;
+}
+
+/* ============================================================
+   META ROW
+   ============================================================ */
+.meta { display: flex; justify-content: space-between; align-items: baseline; }
+.kicker {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--muted);
+}
+.kicker b { color: var(--accent); font-weight: 400; }
+.status { display: flex; align-items: center; gap: 9px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+/* ============================================================
+   MASTHEAD
+   ============================================================ */
+.body { display: flex; gap: 48px; padding-top: 40px; }
+.left { flex: 1 1 auto; min-width: 0; position: relative; }
+.right { flex: 0 0 322px; position: relative; padding-top: 4px; }
+
+.name {
+  font-family: var(--sans); font-weight: 800; font-size: 102px;
+  line-height: .88; letter-spacing: -.045em; color: var(--ink);
+}
+
+/* highlighter swipe: uneven ends, slight tilt, multiply so the
+   letterforms stay readable through it */
+.mark { position: relative; display: inline-block; }
+.mark::after {
+  content: ""; position: absolute; z-index: -1;
+  left: -6px; bottom: 2px; width: 70%; height: 16px;
+  background: var(--accent); opacity: .82;
+  mix-blend-mode: multiply;
+  transform: rotate(-1.1deg);
+  clip-path: polygon(1% 18%, 99% 0, 100% 78%, 0 100%);
+}
+
+.role {
+  margin-top: 28px; font-family: var(--mono); font-size: 14px;
+  letter-spacing: .3em; text-transform: uppercase; color: var(--ink);
+}
+.line {
+  margin-top: 24px; font-size: 20px; line-height: 1.5;
+  color: var(--muted); max-width: 40ch;
+}
+.line em { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--accent); }
+
+/* ============================================================
+   SPEC CUTOUT
+   A second sheet, torn along the bottom, taped on, off-axis.
+   ============================================================ */
+.cutout {
+  position: relative;
+  background: var(--card);
+  padding: 26px 24px 30px;
+  transform: rotate(1.3deg);
+  box-shadow: 0 1px 0 rgba(22,24,29,.07), 0 14px 26px -18px rgba(22,24,29,.42);
+  clip-path: polygon(
+    0 0, 100% 0, 100% 96.5%, 93% 99%, 86% 96.8%, 79% 99.3%, 71% 97%,
+    63% 99.5%, 55% 97.2%, 47% 99.6%, 39% 97.3%, 31% 99.4%, 23% 97%,
+    15% 99.2%, 8% 96.9%, 0 98.8%
+  );
+}
+.cutout .cap {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+}
+.row {
+  display: flex; justify-content: space-between; gap: 14px; padding: 11px 0;
+  border-bottom: 1px solid var(--hair-2);
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .07em;
+}
+.row:last-child { border-bottom: 0; }
+.row span:first-child { color: var(--muted); text-transform: uppercase; letter-spacing: .15em; }
+.row span:last-child { color: var(--ink); text-align: right; }
+
+/* ============================================================
+   STICKY NOTE
+   ============================================================ */
+.sticky {
+  position: absolute;
+  width: 214px; padding: 16px 18px 18px;
+  background: #F7EDE4;
+  transform: rotate(-2.4deg);
+  box-shadow: 0 10px 20px -14px rgba(22,24,29,.5);
+  z-index: 5;
+}
+.sticky .new {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--accent);
+}
+.sticky .url {
+  font-family: var(--hand); font-size: 31px; font-weight: 600;
+  color: var(--ink); line-height: 1.05; margin-top: 4px;
+}
+.sticky .what {
+  font-family: var(--hand2); font-size: 12.5px; color: var(--muted); margin-top: 7px;
+}
+
+/* ============================================================
+   HANDWRITTEN NOTES AND DOODLE ARROWS
+   ============================================================ */
+.note {
+  position: absolute;
+  font-family: var(--hand); font-size: 25px; font-weight: 600;
+  color: var(--accent); line-height: 1.1;
+}
+.note.small { font-family: var(--hand2); font-size: 13px; font-weight: 400; color: var(--muted); }
+
+/* arrow = one bowed shaft + two short strokes, all slightly off angle */
+.arrow { position: absolute; }
+.arrow .shaft {
+  width: 74px; height: 22px;
+  border-bottom: 1.8px solid var(--accent);
+  border-radius: 0 0 60% 10%;
+}
+.arrow .h1, .arrow .h2 {
+  position: absolute; width: 13px; border-top: 1.8px solid var(--accent);
+}
+.arrow .h1 { right: -1px; bottom: 1px;  transform: rotate(32deg);  transform-origin: right center; }
+.arrow .h2 { right: -1px; bottom: 1px;  transform: rotate(-24deg); transform-origin: right center; }
+
+/* ============================================================
+   SPIDER
+   Original doodle. Body, head, eight bowed legs, one silk line.
+   ============================================================ */
+.spidey { position: absolute; z-index: 4; }
+.silk { width: 1.4px; background: var(--ink); opacity: .34; margin: 0 auto; }
+.bug { position: relative; width: 34px; height: 26px; margin: 0 auto; }
+.abdomen {
+  position: absolute; left: 4px; top: 2px; width: 26px; height: 22px;
+  background: var(--ink); border-radius: 52% 48% 46% 54% / 58% 56% 44% 42%;
+}
+.head {
+  position: absolute; left: 11px; top: -6px; width: 13px; height: 11px;
+  background: var(--ink); border-radius: 50%;
+}
+.eye {
+  position: absolute; top: -3.5px; width: 3px; height: 3px;
+  background: var(--paper); border-radius: 50%;
+}
+.eye.l { left: 13.5px; } .eye.r { left: 19px; }
+.leg {
+  position: absolute; width: 20px; height: 15px;
+  border-top: 1.7px solid var(--ink);
+  border-radius: 60% 60% 0 0 / 100% 100% 0 0;
+}
+.leg.left  { right: 26px; transform-origin: right center; }
+.leg.right { left: 26px;  transform-origin: left center; }
+
+.web .spoke {
+  position: absolute; right: 0; bottom: 0; height: 1.2px; width: 152px;
+  background: var(--ink); transform-origin: right bottom;
+}
+
+/* ============================================================
+   FOOT
+   ============================================================ */
+.foot {
+  margin-top: 40px; padding-top: 16px;
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+/* ============================================================
+   STACK SHEET
+   ============================================================ */
+.stack-inner { position: relative; z-index: 2; padding: 46px 70px 46px 88px; }
+.stack-head { display: flex; justify-content: space-between; align-items: baseline; }
+.stack-title { font-family: var(--sans); font-weight: 700; font-size: 26px; letter-spacing: -.02em; color: var(--ink); }
+.cols { display: flex; gap: 18px; padding-top: 26px; }
+.chip {
+  flex: 1; background: var(--card); padding: 20px 20px 24px;
+  box-shadow: 0 1px 0 rgba(22,24,29,.06), 0 12px 22px -18px rgba(22,24,29,.4);
+  clip-path: polygon(
+    0 0, 100% 0, 100% 97%, 88% 99.4%, 74% 97.2%, 60% 99.5%,
+    46% 97.3%, 32% 99.4%, 18% 97.1%, 6% 99.3%, 0 97%
+  );
+}
+.chip:nth-child(1) { transform: rotate(-1.1deg); }
+.chip:nth-child(2) { transform: rotate(.7deg); }
+.chip:nth-child(3) { transform: rotate(-.5deg); }
+.chip:nth-child(4) { transform: rotate(1.2deg); }
+.chip h4 {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--accent); font-weight: 400; margin-bottom: 14px;
+}
+.chip ul { list-style: none; }
+.chip li { font-size: 14.5px; line-height: 1.95; color: var(--ink); display: flex; align-items: baseline; gap: 9px; }
+.chip li::before { content: ""; width: 4px; height: 4px; flex: 0 0 4px; background: var(--hair); border-radius: 50%; }
 </style>
 </head>
-<body><main>
-<header>
-<div><div class="kicker">01 / Software developer · Open to work</div>
-<h1>Mayuresh<br><span>Khamkar.</span></h1>
-<div class="role">Engineering · Design · Motion</div>
-<p class="intro">I design the product, build it, and ship it. One person, one standard, start to finish.</p></div>
-<img class="hero-art" src="../assets/hero.png" alt="Iridescent glass sculpture and profile title">
-</header>
-<div class="motion"><div><div class="kicker">A little motion, with intention</div><h2>Interfaces should feel alive.</h2><p class="intro">Not louder. Just more considered.</p></div><img src="../assets/motion.gif" alt="Slowly rotating glass sculpture"></div>
-<section><div class="kicker">02 / Capabilities</div><h2>One practice, three dimensions.</h2><div class="grid">
-<article><b>ENGINEERING</b><h3>Build the system.</h3><p>Full-stack products, APIs, data, authentication and deployment.</p></article>
-<article><b>AI & AUTOMATION</b><h3>Make it useful.</h3><p>Conversational agents and workflows integrated into real products.</p></article>
-<article><b>DESIGN & MOTION</b><h3>Give it character.</h3><p>Brand, UI/UX systems and purposeful motion.</p></article>
-</div></section>
-<footer>INDIA · MAYURESHKHAMKAR16@GMAIL.COM · GIGBASEAPP.COM</footer>
-</main></body></html>
+<body>
+
+<!-- ======================= SHEET 01, MASTHEAD ======================= -->
+<div class="sheet" id="hero">
+  <div class="bleed"></div>
+
+
+  <!-- spider on a thread, dropped into the empty gutter -->
+  <div class="spidey" style="left:586px; top:0; transform: scale(1.45); transform-origin: top center;">
+    <div class="silk" style="height:118px;"></div>
+    <div class="bug">
+      <div class="leg left"  style="top:3px;  transform: rotate(-26deg);"></div>
+      <div class="leg left"  style="top:9px;  transform: rotate(-7deg);"></div>
+      <div class="leg left"  style="top:15px; transform: rotate(11deg);"></div>
+      <div class="leg left"  style="top:21px; transform: rotate(29deg);"></div>
+      <div class="leg right" style="top:3px;  transform: rotate(24deg);"></div>
+      <div class="leg right" style="top:9px;  transform: rotate(6deg);"></div>
+      <div class="leg right" style="top:15px; transform: rotate(-12deg);"></div>
+      <div class="leg right" style="top:21px; transform: rotate(-30deg);"></div>
+      <div class="abdomen"></div>
+      <div class="head"></div>
+      <div class="eye l"></div>
+      <div class="eye r"></div>
+    </div>
+  </div>
+
+  <div class="inner">
+
+    <div class="meta">
+      <div class="kicker"><b>01</b> &nbsp;/&nbsp; Software Developer</div>
+      <div class="kicker status"><span class="dot"></span> Open to work</div>
+    </div>
+    <div class="rule-hand" style="margin-top:18px;"></div>
+
+    <div class="body">
+      <div class="left">
+        <h1 class="name">Mayuresh<br/><span class="mark">Khamkar</span></h1>
+        <div class="role">Engineering &nbsp;·&nbsp; Design &nbsp;·&nbsp; Motion</div>
+        <p class="line">I design the product, build it, and ship it. One person, <em>one standard</em>, start to finish.</p>
+
+        <div class="note" style="left:2px; top:356px; transform: rotate(-3deg);">no handoff, no excuses</div>
+      </div>
+
+      <div class="right">
+        <div class="tape" style="right:112px; top:-13px; transform: rotate(-3.4deg);"></div>
+        <div class="cutout">
+          <div class="cap">Spec</div>
+          <div class="row"><span>Builds</span><span>Full stack web apps</span></div>
+          <div class="row"><span>Also</span><span>AI agents, automation</span></div>
+          <div class="row"><span>Design</span><span>Brand, UI/UX, motion</span></div>
+          <div class="row"><span>Domains</span><span>E-commerce, B2B, A11y</span></div>
+          <div class="row"><span>Base</span><span id="baseval">India</span></div>
+        </div>
+        <div class="circle-hand" style="right:28px; bottom:22px; width:92px; height:40px;"></div>
+
+        <!-- shipping now -->
+        <div class="sticky" style="right:30px; top:272px;">
+          <div class="new">Portfolio</div>
+          <div class="url">gigbaseapp.com</div>
+          <div class="what">the full body of work, case studies and all</div>
+        </div>
+
+        <div class="arrow" style="right:248px; top:316px; transform: rotate(9deg);">
+          <div class="shaft"></div>
+          <div class="h1"></div>
+          <div class="h2"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-hand" style="margin-top:34px;"></div>
+    <div class="foot">
+      <div>Selected work below</div>
+      <div>mayureshkhamkar16@gmail.com</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================= SHEET 02, TOOLKIT ======================= -->
+<div class="sheet" id="stack">
+  <div class="bleed"></div>
+  <div class="stack-inner">
+
+    <div class="stack-head">
+      <div class="stack-title">Working Toolkit</div>
+      <div class="kicker"><b>02</b> &nbsp;/&nbsp; Stack</div>
+    </div>
+    <div class="rule-hand ink" style="margin-top:16px;"></div>
+
+    <div class="cols">
+      <div class="chip">
+        <h4>Frontend</h4>
+        <ul><li>React</li><li>TypeScript</li><li>Next.js</li><li>Tailwind CSS</li></ul>
+      </div>
+      <div class="chip">
+        <h4>Backend</h4>
+        <ul><li>Python</li><li>PHP</li><li>Django</li><li>Flask</li></ul>
+      </div>
+      <div class="chip">
+        <h4>Data &amp; Cloud</h4>
+        <ul><li>MySQL</li><li>Firebase</li><li>Google Cloud</li><li>Vercel</li></ul>
+      </div>
+      <div class="chip">
+        <h4>Design &amp; Motion</h4>
+        <ul><li>Brand identity</li><li>UI/UX systems</li><li>Motion graphics</li><li>Logo design</li></ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
