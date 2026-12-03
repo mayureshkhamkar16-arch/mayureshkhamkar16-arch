@@ -28,7 +28,7 @@ function clean_msg(string $raw): string
 $name   = clean_name((string)($_GET['name'] ?? ''));
 $msg    = clean_msg((string)($_GET['msg'] ?? ''));
 $e      = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-$title  = $name !== '' ? "A little something for {$name} ✿" : 'A little something for you ✿';
+$title  = $name !== '' ? "A little something for {$name}" : 'A little something for you';
 $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
 ?>
 <!DOCTYPE html>
@@ -46,8 +46,8 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Dancing+Script:wght@600&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=2">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23e48499'><circle cx='16' cy='8' r='6'/><circle cx='24' cy='16' r='6'/><circle cx='16' cy='24' r='6'/><circle cx='8' cy='16' r='6'/></g><circle cx='16' cy='16' r='5' fill='%23f3c35f'/></svg>">
 </head>
 <body data-name="<?= $e($name) ?>" data-msg="<?= $e($msg) ?>">
   <div class="grain" aria-hidden="true"></div>
@@ -69,12 +69,12 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
         <input id="nameInput" name="name" type="text" maxlength="20" required
                placeholder="Type your name" value="<?= $e($name) ?>" enterkeyhint="go">
       </label>
-      <p id="nameError" class="error" role="alert" hidden>Just your name, pretty please ✿</p>
+      <p id="nameError" class="error" role="alert" hidden>Just your name, pretty please</p>
       <button class="btn" type="submit">
         <span>Open it</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-8.9C1 8.7 3.2 5 6.7 5c2 0 3.3 1 5.3 3 2-2 3.3-3 5.3-3 3.5 0 5.7 3.7 4 7.1C19 16.6 12 21 12 21z"/></svg>
       </button>
-      <p class="hint">sound on 🎧</p>
+      <p class="hint">turn your sound on</p>
     </form>
   </main>
 
@@ -93,9 +93,10 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
         <button type="button" class="swatch" data-theme="cocoa" aria-pressed="false" aria-label="Cocoa"></button>
         <button type="button" class="swatch" data-theme="midnight" aria-pressed="false" aria-label="Midnight"></button>
       </div>
-      <p class="note">tap anywhere to plant a flower ✿</p>
+      <p class="note">tap anywhere to plant a flower</p>
       <button id="envelope" class="envelope" type="button">
-        <span aria-hidden="true">💌</span> there's a note for you
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
+        there's a note for you
       </button>
       <div class="actions">
         <button id="save" class="btn" type="button">Save as photo</button>
@@ -123,7 +124,7 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
         <span class="label">Your note <small>(optional)</small></span>
         <textarea id="makerMsg" maxlength="160" rows="3" placeholder="Write something sweet…"></textarea>
       </label>
-      <p id="makerError" class="error" role="alert" hidden>Add their name first ✿</p>
+      <p id="makerError" class="error" role="alert" hidden>Add their name first</p>
       <div class="actions">
         <button class="btn btn-ghost" type="button" data-close>Cancel</button>
         <button class="btn" type="submit">Share the link</button>
@@ -141,6 +142,6 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <?php if ($hasSong): ?>
     <audio id="song" src="<?= $e(SONG_FILE) ?>" preload="auto" loop></audio>
   <?php endif; ?>
-  <script src="assets/js/app.js?v=2" defer></script>
+  <script src="assets/js/app.js?v=3" defer></script>
 </body>
 </html>

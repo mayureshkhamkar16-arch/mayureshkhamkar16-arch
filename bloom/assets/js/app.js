@@ -470,11 +470,15 @@
   let sparks = 0;
   function burst(x, y, n = 8) {
     if (reduceMotion || sparks > 60) return;
-    const glyphs = ['💗', '🌸', '✿', '💕', '✨'];
+    const colors = ['#e48499', '#f7a8b8', '#b9566f', '#cdb4f0', '#fbc4a6'];
     for (let i = 0; i < n; i++) {
-      const s = document.createElement('span');
-      s.className = 'spark';
-      s.textContent = pick(glyphs);
+      const s = el('svg', { class: 'spark', viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+      el('path', {
+        d: Math.random() < 0.5
+          ? 'M12 21s-7-4.4-9.3-8.9C1 8.7 3.2 5 6.7 5c2 0 3.3 1 5.3 3 2-2 3.3-3 5.3-3 3.5 0 5.7 3.7 4 7.1C19 16.6 12 21 12 21z'
+          : 'M12 2C17 7 17 17 12 22 7 17 7 7 12 2z',
+        fill: pick(colors),
+      }, s);
       s.style.left = `${x - 10}px`;
       s.style.top = `${y - 10}px`;
       document.body.appendChild(s);
@@ -501,7 +505,7 @@
   async function openGift(name) {
     const id = ++runId;
     currentName = name;
-    document.title = `For ${name} ✿`;
+    document.title = `For ${name}`;
     history.replaceState(null, '', giftUrl(name, giftMsg).search);
 
     intro.classList.add('leaving');
@@ -549,7 +553,7 @@
   const letter = $('letter');
   const letterText = $('letterText');
   $('envelope').addEventListener('click', () => {
-    const text = giftMsg || 'You make the world softer just by being in it. Never forget how loved you are ✿';
+    const text = giftMsg || 'You make the world softer just by being in it. Never forget how loved you are.';
     letter.showModal();
     letterText.setAttribute('aria-label', text);
     if (reduceMotion) { letterText.textContent = text; return; }
@@ -585,9 +589,9 @@
 
   async function shareUrl(url, title) {
     try {
-      if (navigator.share) { await navigator.share({ title, text: 'Something made just for you. Sound on 🎧', url }); return; }
+      if (navigator.share) { await navigator.share({ title, text: 'Something made just for you. Turn your sound on.', url }); return; }
       await navigator.clipboard.writeText(url);
-      showToast('Link copied ✿ send it to them');
+      showToast('Link copied. Send it to them.');
     } catch (err) {
       if (err && err.name === 'AbortError') return; // user closed the share sheet
       window.prompt('Copy this link:', url);
@@ -608,7 +612,7 @@
     const name = cleanName(makerName.value);
     if (!name) { makerError.hidden = false; makerName.focus(); return; }
     maker.close();
-    shareUrl(giftUrl(name, cleanMsg(makerMsg.value)).href, `For ${name} ✿`);
+    shareUrl(giftUrl(name, cleanMsg(makerMsg.value)).href, `For ${name}`);
   });
 
   /* ---------- save as photo (1080x1350, Instagram portrait) ---------- */
@@ -646,22 +650,22 @@
     if (song) {
       x.fillStyle = '#8a6670';
       x.font = 'italic 400 34px Fraunces, Georgia, serif';
-      x.fillText(`♪ ${musicBtn.querySelector('.music-title').textContent}`, W / 2, 420);
+      x.fillText(`${musicBtn.querySelector('.music-title').textContent}`, W / 2, 420);
     }
 
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     const file = new File([blob], `sweater-for-${currentName.replace(/\s+/g, '-')}.png`, { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: `For ${currentName} ✿` }); return; }
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: `For ${currentName}` }); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = file.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    showToast('Saved to your photos ✿');
+    showToast('Saved to your photos');
   }
 
   $('save').addEventListener('click', () => savePhoto().catch((err) => {
-    if (err && err.name !== 'AbortError') showToast("Couldn't save. Try a screenshot ✿");
+    if (err && err.name !== 'AbortError') showToast("Couldn't save. Try a screenshot instead.");
   }));
 
   sweater.addEventListener('click', () => {

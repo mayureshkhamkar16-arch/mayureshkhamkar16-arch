@@ -1,4 +1,4 @@
-# Bloom 🌸
+# Bloom
 
 Asks for a name, then grows a garden and knits a sweater with that name on it, with a song playing.
 

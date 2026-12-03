@@ -214,6 +214,8 @@ body {
   cursor: pointer;
   animation: nudge 2.4s ease-in-out 1s infinite;
 }
+.envelope { display: inline-flex; align-items: center; gap: 8px; }
+.envelope svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .envelope:hover { animation-play-state: paused; background: #fff; }
 .envelope:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
@@ -291,7 +293,7 @@ body {
 /* burst hearts on tap */
 .spark {
   position: fixed; z-index: 45; pointer-events: none;
-  font-size: 20px; line-height: 1;
+  width: 20px; height: 20px;
   will-change: transform, opacity;
 }
 
