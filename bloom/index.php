@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 // ---- Config: change these two lines only ----
-const SONG_FILE  = 'assets/audio/song.mp3';   // upload your "3rd of December" mp3 here
-const SONG_TITLE = '3rd of December';
+const SONG_FILE  = 'assets/audio/song.mp3';
+const SONG_TITLE = 'Heather · Conan Gray';
 // ---------------------------------------------
 
 header('X-Content-Type-Options: nosniff');
