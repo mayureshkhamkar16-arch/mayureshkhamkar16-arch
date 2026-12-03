@@ -186,17 +186,76 @@ body {
 .sweater:hover { transform: rotate(-1.5deg) scale(1.02); }
 .sweater.hug { animation: hug 0.7s var(--spring); }
 
-.note {
-  margin: 12px 0 0;
-  font-style: italic; color: var(--ink-soft); text-align: center;
-  opacity: 0; transition: opacity 1s;
+.after {
+  display: flex; flex-direction: column; align-items: center;
+  opacity: 0; transform: translateY(12px); visibility: hidden;
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out), visibility 0s 0.8s;
 }
-.actions {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px;
-  opacity: 0; transform: translateY(12px);
-  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+.gift.done .after { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+
+.swatches { display: flex; gap: 12px; margin-top: 14px; }
+.swatch {
+  width: 34px; height: 34px; padding: 0;
+  border: 3px solid #fff; border-radius: 50%;
+  box-shadow: 0 4px 10px -4px rgb(74 44 53 / 0.45);
+  cursor: pointer;
+  transition: transform 0.35s var(--spring), box-shadow 0.25s;
 }
-.gift.done .note, .gift.done .actions { opacity: 1; transform: none; }
+.swatch:hover { transform: scale(1.12); }
+.swatch[aria-pressed="true"] { transform: scale(1.15); box-shadow: 0 0 0 2.5px var(--rose-deep), 0 6px 14px -4px rgb(74 44 53 / 0.5); }
+.swatch:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.note { margin: 12px 0 0; font-style: italic; color: var(--ink-soft); text-align: center; }
+
+.envelope {
+  margin-top: 14px; min-height: 44px; padding: 0 18px;
+  font: italic 400 1rem var(--serif); color: var(--rose-deep);
+  background: rgb(255 255 255 / 0.7); border: 1.5px dashed rgb(185 86 111 / 0.5); border-radius: 999px;
+  cursor: pointer;
+  animation: nudge 2.4s ease-in-out 1s infinite;
+}
+.envelope:hover { animation-play-state: paused; background: #fff; }
+.envelope:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+
+.link {
+  min-height: 44px; margin-top: 6px; padding: 0 12px;
+  font: italic 400 0.95rem var(--serif); color: var(--ink-soft);
+  background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- sheets (native <dialog>) ---------- */
+.sheet {
+  width: min(92vw, 420px);
+  padding: clamp(24px, 6vw, 36px);
+  color: var(--ink); text-align: center;
+  background: var(--cream);
+  border: 0; border-radius: var(--radius);
+  box-shadow: 0 40px 80px -30px rgb(74 44 53 / 0.5);
+}
+.sheet[open] { animation: unfold 0.6s var(--spring) both; }
+.sheet::backdrop { background: rgb(74 44 53 / 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.sheet-title { margin: 0 0 18px; font-weight: 400; font-size: 1.7rem; }
+.sheet .field { display: block; margin-top: 14px; text-align: left; }
+.sheet .label { display: block; margin: 0 0 6px 6px; font-size: 0.9rem; color: var(--ink-soft); }
+.sheet textarea {
+  width: 100%; padding: 14px 18px; resize: none;
+  font: 1rem/1.5 var(--serif); color: var(--ink);
+  background: #fff; border: 1.5px solid rgb(217 138 155 / 0.35); border-radius: 20px; outline: none;
+}
+.sheet textarea:focus-visible { border-color: var(--rose); box-shadow: 0 0 0 5px rgb(217 138 155 / 0.22); }
+
+.letter {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 35px, rgb(217 138 155 / 0.18) 35px 36px),
+    var(--cream);
+}
+.letter-text {
+  min-height: 5.6em; margin: 0 0 8px;
+  font: 600 clamp(1.5rem, 6vw, 1.9rem)/1.4 var(--script); color: var(--rose-deep);
+}
 
 /* ---------- music pill ---------- */
 .music {
@@ -240,6 +299,8 @@ body {
 @keyframes letter { to { opacity: 1; transform: none; } }
 @keyframes sway { 0%, 100% { rotate: 0deg; } 25% { rotate: 4deg; } 60% { rotate: -3deg; } }
 @keyframes hug { 0% { scale: 1; } 30% { scale: 1.06 0.94; } 60% { scale: 0.97 1.03; } 100% { scale: 1; } }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-1.5deg); } }
+@keyframes unfold { from { opacity: 0; transform: perspective(800px) rotateX(-25deg) translateY(30px) scale(0.9); } to { opacity: 1; transform: none; } }
 @keyframes eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 
 @media (max-width: 520px) {

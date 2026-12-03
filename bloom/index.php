@@ -18,7 +18,15 @@ function clean_name(string $raw): string
     return mb_substr($name, 0, 20);
 }
 
+/** One line, no control chars, max 160 chars. Rendered with textContent only. */
+function clean_msg(string $raw): string
+{
+    $msg = preg_replace('/[\p{Cc}\s]+/u', ' ', $raw) ?? '';
+    return mb_substr(trim($msg), 0, 160);
+}
+
 $name   = clean_name((string)($_GET['name'] ?? ''));
+$msg    = clean_msg((string)($_GET['msg'] ?? ''));
 $e      = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 $title  = $name !== '' ? "A little something for {$name} ✿" : 'A little something for you ✿';
 $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
@@ -38,10 +46,10 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Dancing+Script:wght@600&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=1">
+  <link rel="stylesheet" href="assets/css/style.css?v=2">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
 </head>
-<body data-name="<?= $e($name) ?>">
+<body data-name="<?= $e($name) ?>" data-msg="<?= $e($msg) ?>">
   <div class="grain" aria-hidden="true"></div>
   <canvas id="petals" class="petals" aria-hidden="true"></canvas>
 
@@ -77,12 +85,51 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
       <svg id="garden" class="garden" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
       <canvas id="sweater" class="sweater" role="img" aria-label="A hand-knit sweater with your name on it"></canvas>
     </div>
-    <p id="note" class="note">tap anywhere for a little magic</p>
-    <div class="actions">
-      <button id="again" class="btn btn-ghost" type="button">Try another name</button>
-      <button id="share" class="btn" type="button">Send it to someone</button>
+    <div class="after">
+      <div class="swatches" role="group" aria-label="Pick your yarn colour">
+        <button type="button" class="swatch" data-theme="rose" aria-pressed="true" aria-label="Rose"></button>
+        <button type="button" class="swatch" data-theme="lavender" aria-pressed="false" aria-label="Lavender"></button>
+        <button type="button" class="swatch" data-theme="sage" aria-pressed="false" aria-label="Sage"></button>
+        <button type="button" class="swatch" data-theme="cocoa" aria-pressed="false" aria-label="Cocoa"></button>
+        <button type="button" class="swatch" data-theme="midnight" aria-pressed="false" aria-label="Midnight"></button>
+      </div>
+      <p class="note">tap anywhere to plant a flower ✿</p>
+      <button id="envelope" class="envelope" type="button">
+        <span aria-hidden="true">💌</span> there's a note for you
+      </button>
+      <div class="actions">
+        <button id="save" class="btn" type="button">Save as photo</button>
+        <button id="share" class="btn btn-ghost" type="button">Make one for someone</button>
+      </div>
+      <button id="again" class="link" type="button">try another name</button>
     </div>
   </section>
+
+  <dialog id="letter" class="sheet letter" aria-labelledby="letterTitle">
+    <p class="eyebrow" id="letterTitle">a little note</p>
+    <p id="letterText" class="letter-text"></p>
+    <form method="dialog"><button class="btn" type="submit">Close</button></form>
+  </dialog>
+
+  <dialog id="maker" class="sheet" aria-labelledby="makerTitle">
+    <form id="makerForm" novalidate>
+      <p class="eyebrow">make one for someone</p>
+      <h2 id="makerTitle" class="sheet-title">Who's it for?</h2>
+      <label class="field">
+        <span class="label">Their name</span>
+        <input id="makerName" type="text" maxlength="20" required autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="label">Your note <small>(optional)</small></span>
+        <textarea id="makerMsg" maxlength="160" rows="3" placeholder="Write something sweet…"></textarea>
+      </label>
+      <p id="makerError" class="error" role="alert" hidden>Add their name first ✿</p>
+      <div class="actions">
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+        <button class="btn" type="submit">Share the link</button>
+      </div>
+    </form>
+  </dialog>
 
   <button id="music" class="music" type="button" aria-pressed="false" hidden>
     <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -94,6 +141,6 @@ $hasSong = is_file(__DIR__ . '/' . SONG_FILE);
   <?php if ($hasSong): ?>
     <audio id="song" src="<?= $e(SONG_FILE) ?>" preload="auto" loop></audio>
   <?php endif; ?>
-  <script src="assets/js/app.js?v=1" defer></script>
+  <script src="assets/js/app.js?v=2" defer></script>
 </body>
 </html>

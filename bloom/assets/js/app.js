@@ -25,6 +25,18 @@
   const cleanName = (raw) =>
     raw.replace(/[^\p{L}\p{M}\s.'\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
 
+  // Same rule as clean_msg() in index.php
+  const cleanMsg = (raw) => Array.from(raw.replace(/[\p{Cc}\s]+/gu, ' ').trim()).slice(0, 160).join('');
+
+  const giftMsg = cleanMsg(document.body.dataset.msg || '');
+
+  function giftUrl(name, msg) {
+    const u = new URL(location.pathname, location.origin);
+    u.searchParams.set('name', name);
+    if (msg) u.searchParams.set('msg', msg);
+    return u;
+  }
+
   const graphemes = (s) =>
     'Segmenter' in Intl
       ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), (x) => x.segment)
@@ -170,7 +182,7 @@
         const p = el('path', { class: 'petal', d: petalPath(size * 1.05, size * 0.5), fill, stroke: set.edge, 'stroke-width': 1 }, g);
         grow(p, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 800, delay: bloomAt + i * 90 });
       });
-      return;
+      return root;
     }
 
     const layers = type === 'daisy'
@@ -188,10 +200,20 @@
     }
     const center = el('circle', { class: 'bud', r: size * 0.24, fill: '#f3c35f', stroke: '#d9a23d', 'stroke-width': 1.5 }, head);
     grow(center, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 600, delay: bloomAt + k * 35 });
+    return root;
+  }
+
+  const planted = [];
+  function plant(e) {
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(garden.getScreenCTM().inverse());
+    planted.push(buildFlower(Math.max(20, Math.min(980, pt.x)), Math.max(60, Math.min(560, 700 - pt.y)), rand(-20, 20), 0));
+    if (planted.length > 25) planted.shift().remove();
+    navigator.vibrate?.(8);
   }
 
   function buildGarden() {
     garden.replaceChildren();
+    planted.length = 0;
     LAYOUT.forEach(([x, h, lean], i) => buildFlower(x, h, lean, 150 + i * 110 + rand(0, 120)));
   }
 
@@ -199,15 +221,14 @@
   /* Sweater: designed on a tiny grid, then knitted stitch by stitch      */
   /* ------------------------------------------------------------------ */
   const COLS = 96, ROWS = 92;
-  const YARN = {
-    body: '#d98a9b',
-    rib: '#b9566f',
-    cream: '#fff4e8',
-    sage: '#8fae8e',
+  const THEMES = {
+    rose:     { body: '#d98a9b', rib: '#b9566f', cream: '#fff4e8', accent: '#8fae8e' },
+    lavender: { body: '#b7a2dd', rib: '#8e74c2', cream: '#fff6ee', accent: '#f3b5c4' },
+    sage:     { body: '#9dbb98', rib: '#6f936b', cream: '#fffaf0', accent: '#e89aac' },
+    cocoa:    { body: '#a7735f', rib: '#7d5040', cream: '#fbefe1', accent: '#e7b9a3' },
+    midnight: { body: '#3d4a73', rib: '#2a3354', cream: '#fdf3e6', accent: '#e9a1b2' },
   };
-  const PALETTE = Object.values(YARN).map((hex) => [
-    parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), hex,
-  ]);
+  let yarn = THEMES.rose;
 
   const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
   const DIAMOND = ['..X..', '.XXX.', 'XXXXX', '.XXX.', '..X..'];
@@ -257,47 +278,55 @@
     const ctx = c.getContext('2d', { willReadFrequently: true });
 
     sweaterPath(ctx);
-    ctx.fillStyle = YARN.body;
+    ctx.fillStyle = yarn.body;
     ctx.fill();
     ctx.save();
     ctx.clip();
 
     // Fair Isle bands
-    for (let x = 0; x < COLS; x += 2) { ctx.fillStyle = YARN.cream; ctx.fillRect(x, 19, 1, 1); ctx.fillRect(x + 1, 29, 1, 1); }
-    for (let x = 1; x < COLS; x += 10) stamp(ctx, HEART, x, 21, YARN.cream);
-    for (let x = 0; x < COLS; x += 2) { ctx.fillStyle = YARN.sage; ctx.fillRect(x, 72, 1, 1); ctx.fillRect(x + 1, 80, 1, 1); }
-    for (let x = 2; x < COLS; x += 8) stamp(ctx, DIAMOND, x, 74, YARN.sage);
+    for (let x = 0; x < COLS; x += 2) { ctx.fillStyle = yarn.cream; ctx.fillRect(x, 19, 1, 1); ctx.fillRect(x + 1, 29, 1, 1); }
+    for (let x = 1; x < COLS; x += 10) stamp(ctx, HEART, x, 21, yarn.cream);
+    for (let x = 0; x < COLS; x += 2) { ctx.fillStyle = yarn.accent; ctx.fillRect(x, 72, 1, 1); ctx.fillRect(x + 1, 80, 1, 1); }
+    for (let x = 2; x < COLS; x += 8) stamp(ctx, DIAMOND, x, 74, yarn.accent);
 
     // ribbing: hem, cuffs, neckline
-    ctx.strokeStyle = YARN.rib;
+    ctx.strokeStyle = yarn.rib;
     ctx.lineCap = 'butt';
     ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(20, 88); ctx.lineTo(76, 88); ctx.stroke();
     ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(5, 64); ctx.lineTo(17, 68); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(91, 64); ctx.lineTo(79, 68); ctx.stroke();
     ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(36, 6); ctx.quadraticCurveTo(48, 17, 60, 6); ctx.stroke();
 
-    // the name
-    const { lines, size } = fitName(ctx, name);
-    ctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-    ctx.fillStyle = YARN.cream;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const lh = size * 1.05;
-    lines.forEach((l, i) => ctx.fillText(l, 48, 51 + (i - (lines.length - 1) / 2) * lh));
     ctx.restore();
 
+    // the name, on its own mask so its soft edges can't snap to the accent yarn
+    const m = document.createElement('canvas');
+    m.width = COLS; m.height = ROWS;
+    const mctx = m.getContext('2d', { willReadFrequently: true });
+    const { lines, size } = fitName(mctx, name);
+    mctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    mctx.fillStyle = '#000';
+    mctx.textAlign = 'center';
+    mctx.textBaseline = 'middle';
+    const lh = size * 1.05;
+    lines.forEach((l, i) => mctx.fillText(l, 48, 51 + (i - (lines.length - 1) / 2) * lh));
+    const mask = mctx.getImageData(0, 0, COLS, ROWS).data;
+
     // snap every cell to a yarn colour (or empty)
+    const palette = Object.values(yarn).map((hex) => [
+      parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), hex,
+    ]);
     const data = ctx.getImageData(0, 0, COLS, ROWS).data;
     const grid = new Array(COLS * ROWS);
     for (let i = 0; i < grid.length; i++) {
       const o = i * 4;
       if (data[o + 3] < 128) { grid[i] = null; continue; }
       let best = null, bd = Infinity;
-      for (const [r, g, b, hex] of PALETTE) {
+      for (const [r, g, b, hex] of palette) {
         const d = (data[o] - r) ** 2 + (data[o + 1] - g) ** 2 + (data[o + 2] - b) ** 2;
         if (d < bd) { bd = d; best = hex; }
       }
-      grid[i] = best;
+      grid[i] = mask[o + 3] >= 128 ? yarn.cream : best;
     }
     return grid;
   }
@@ -311,7 +340,7 @@
   // One pre-rendered "V" stitch per colour, slightly taller than its cell so rows overlap like real knit.
   function makeSprites(cw, ch) {
     const sprites = {};
-    for (const hex of Object.values(YARN)) {
+    for (const hex of Object.values(yarn)) {
       const s = document.createElement('canvas');
       s.width = Math.ceil(cw); s.height = Math.ceil(ch * 1.5);
       const x = s.getContext('2d');
@@ -473,7 +502,7 @@
     const id = ++runId;
     currentName = name;
     document.title = `For ${name} ✿`;
-    history.replaceState(null, '', `?name=${encodeURIComponent(name)}`);
+    history.replaceState(null, '', giftUrl(name, giftMsg).search);
 
     intro.classList.add('leaving');
     await new Promise((r) => setTimeout(r, reduceMotion ? 0 : 500));
@@ -516,18 +545,124 @@
     input.select();
   });
 
-  $('share').addEventListener('click', async () => {
-    const url = `${location.origin}${location.pathname}?name=${encodeURIComponent(currentName)}`;
-    const data = { title: `For ${currentName} ✿`, text: 'Something made just for you. Sound on 🎧', url };
+  /* ---------- letter ---------- */
+  const letter = $('letter');
+  const letterText = $('letterText');
+  $('envelope').addEventListener('click', () => {
+    const text = giftMsg || 'You make the world softer just by being in it. Never forget how loved you are ✿';
+    letter.showModal();
+    letterText.setAttribute('aria-label', text);
+    if (reduceMotion) { letterText.textContent = text; return; }
+    const chars = graphemes(text);
+    let i = 0;
+    letterText.textContent = '';
+    clearInterval(letterText.t);
+    letterText.t = setInterval(() => {
+      letterText.textContent += chars[i++];
+      if (i >= chars.length) clearInterval(letterText.t);
+    }, 38);
+  });
+
+  /* ---------- yarn colours ---------- */
+  const swatches = document.querySelectorAll('.swatch');
+  swatches.forEach((b) => {
+    b.style.background = `linear-gradient(135deg, ${THEMES[b.dataset.theme].body} 50%, ${THEMES[b.dataset.theme].cream} 50%)`;
+    b.addEventListener('click', async () => {
+      if (yarn === THEMES[b.dataset.theme]) return;
+      yarn = THEMES[b.dataset.theme];
+      swatches.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const id = ++runId;
+      await knitSweater(currentName, id, 1800);
+      if (id === runId) gift.classList.add('done');
+    });
+  });
+
+  /* ---------- share a new one ---------- */
+  const maker = $('maker');
+  const makerName = $('makerName');
+  const makerMsg = $('makerMsg');
+  const makerError = $('makerError');
+
+  async function shareUrl(url, title) {
     try {
-      if (navigator.share) { await navigator.share(data); return; }
+      if (navigator.share) { await navigator.share({ title, text: 'Something made just for you. Sound on 🎧', url }); return; }
       await navigator.clipboard.writeText(url);
-      showToast('Link copied ✿');
+      showToast('Link copied ✿ send it to them');
     } catch (err) {
       if (err && err.name === 'AbortError') return; // user closed the share sheet
       window.prompt('Copy this link:', url);
     }
+  }
+
+  $('share').addEventListener('click', () => {
+    makerError.hidden = true;
+    maker.showModal();
+    makerName.focus();
   });
+  maker.querySelector('[data-close]').addEventListener('click', () => maker.close());
+  // click on the backdrop closes either sheet
+  [maker, letter].forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+
+  $('makerForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = cleanName(makerName.value);
+    if (!name) { makerError.hidden = false; makerName.focus(); return; }
+    maker.close();
+    shareUrl(giftUrl(name, cleanMsg(makerMsg.value)).href, `For ${name} ✿`);
+  });
+
+  /* ---------- save as photo (1080x1350, Instagram portrait) ---------- */
+  async function savePhoto() {
+    const W = 1080, H = 1350;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const bg = x.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#fdf4f1'); bg.addColorStop(1, '#f4d3da');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+
+    const sw = 780, sh = (sw * ROWS) / COLS;
+    x.save();
+    x.shadowColor = 'rgba(120,50,70,0.25)'; x.shadowBlur = 50; x.shadowOffsetY = 30;
+    x.drawImage(sweater, (W - sw) / 2, H - 60 - sh, sw, sh);
+    x.restore();
+
+    const svg = garden.cloneNode(true);
+    svg.setAttribute('xmlns', SVG_NS); svg.setAttribute('width', '1000'); svg.setAttribute('height', '700');
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    await img.decode();
+    x.drawImage(img, 0, H - 20 - W * 0.7, W, W * 0.7);
+
+    await Promise.all([document.fonts.load('600 150px "Dancing Script"'), document.fonts.load('italic 400 40px Fraunces')]).catch(() => {});
+    x.textAlign = 'center';
+    x.fillStyle = '#8a6670';
+    x.font = 'italic 400 40px Fraunces, Georgia, serif';
+    x.fillText('for', W / 2, 200);
+    let size = 150;
+    do { x.font = `600 ${size}px "Dancing Script", cursive`; size -= 6; } while (x.measureText(currentName).width > W - 120 && size > 60);
+    x.fillStyle = '#b9566f';
+    x.fillText(currentName, W / 2, 340);
+    if (song) {
+      x.fillStyle = '#8a6670';
+      x.font = 'italic 400 34px Fraunces, Georgia, serif';
+      x.fillText(`♪ ${musicBtn.querySelector('.music-title').textContent}`, W / 2, 420);
+    }
+
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    const file = new File([blob], `sweater-for-${currentName.replace(/\s+/g, '-')}.png`, { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: `For ${currentName} ✿` }); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast('Saved to your photos ✿');
+  }
+
+  $('save').addEventListener('click', () => savePhoto().catch((err) => {
+    if (err && err.name !== 'AbortError') showToast("Couldn't save. Try a screenshot ✿");
+  }));
 
   sweater.addEventListener('click', () => {
     sweater.classList.remove('hug');
@@ -536,8 +671,9 @@
   });
 
   gift.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, dialog')) return;
     burst(e.clientX, e.clientY);
+    if (!e.target.closest('.sweater, .flower, .swatches, .envelope')) plant(e);
   });
 
   startPetals();
