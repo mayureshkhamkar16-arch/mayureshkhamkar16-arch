@@ -1,13 +1,13 @@
-<img src="assets/hero.png" width="100%" alt="Mayuresh Khamkar, Software Developer. Engineering, design and motion. Builds full stack web apps, AI agents and automation, brand, UI/UX and motion design, for e-commerce, B2B and accessibility." /> <div align="center">
-
-LinkedIn Email Repositories
-
+<img src="assets/hero.png" width="100%" alt="Mayuresh Khamkar, Software Developer. Engineering, design and motion. Builds full stack web apps, AI agents and automation, brand, UI/UX and motion design for e-commerce, B2B and accessibility. Portfolio at gigbaseapp.com." /> <div align="center">
+gigbaseapp.com · LinkedIn · Email
 </div>
 About
 
 Most developers hand off the design. Most designers hand off the build. I do both, so the thing that ships is the thing that was intended.
 
 I work across the whole product: architecture and database design, APIs, the frontend, the brand it wears, and the motion that makes it feel alive. Right now that means production e-commerce and B2B platforms, conversational AI agents, and accessibility-focused applications.
+
+The full body of work, with case studies, lives at gigbaseapp.com.
 
 What I Do
 <table> <tr> <td width="33%" valign="top">
@@ -86,8 +86,16 @@ React Tailwind CSS Motion
 
 </td> </tr> </table>
 <img src="assets/stack.png" width="100%" alt="Working toolkit. Frontend: React, TypeScript, Next.js, Tailwind CSS. Backend: Python, PHP, Django, Flask. Data and cloud: MySQL, Firebase, Google Cloud, Vercel. Design and motion: brand identity, UI/UX systems, motion graphics, logo design." />
-Activity
-<div align="center"> <img height="160" src="https://github-readme-stats.vercel.app/api?username=mayureshkhamkar&show_icons=true&include_all_commits=true&count_private=true&hide_title=true&bg_color=F4F1EA&text_color=16181D&icon_color=B8431F&border_color=DBD5C8" alt="GitHub statistics" /> <img height="160" src="https://github-readme-stats.vercel.app/api/top-langs/?username=mayureshkhamkar&layout=compact&langs_count=8&hide_title=true&bg_color=F4F1EA&text_color=16181D&border_color=DBD5C8" alt="Most used languages" /> </div>
+How a Project Runs
+Understandthe problem
+Designthe system
+Designthe interface
+Build
+Hardena11y, security, perf
+Ship
+
+Nothing is called done until it is accessible, secure, fast and responsive. Those are not a phase two.
+
 Currently Going Deeper On
 Area	Why
 Advanced React Patterns	Composition, render strategy, state co-location at scale
@@ -97,22 +105,34 @@ AI Agent Architecture	Tool use, memory, guardrails and evaluation for production
 Scalable Frontend Architecture	Module boundaries, design systems, long-term maintainability
 How I Build
 <details> <summary><b>Engineering principles</b></summary> <br/>
-Correctness first. Edge cases, validation and error states are part of the feature, not a follow-up.
-Responsive is launch-blocking. Every breakpoint, every device.
-Accessibility and SEO by default. Semantic HTML, keyboard paths, meta and OG tags, JSON-LD.
-Secure defaults. Input sanitization, authn and authz, no secrets in the client.
-Performance budget. Code splitting, lazy loading, minimal re-renders, low layout shift.
-Low technical debt. Modular and reusable, minimal-diff changes over rewrites.
+diff
++ Correctness first. Edge cases and error states are part of the feature.
++ Responsive is launch-blocking. Every breakpoint, every device.
++ Accessibility and SEO by default. Semantic HTML, keyboard paths, JSON-LD.
++ Secure defaults. Input sanitization, authn and authz, no secrets in the client.
++ Performance budget. Code splitting, lazy loading, low layout shift.
+- Shortcuts that become someone else's problem next quarter.
 </details> <details> <summary><b>Design principles</b></summary> <br/>
-Hierarchy before decoration. If the eye does not know where to go first, nothing else matters.
-Motion with a job. Every animation explains a state change or it gets cut.
-One system, not one screen. Type scale, spacing and colour decided once, applied everywhere.
-Restraint reads as premium. Fewer colours, more precision.
+diff
++ Hierarchy before decoration. If the eye does not know where to go first, nothing else matters.
++ Motion with a job. Every animation explains a state change or it gets cut.
++ One system, not one screen. Type scale, spacing and colour decided once.
++ Restraint reads as premium. Fewer colours, more precision.
+- Trend stacking and decoration with no reason to exist.
+</details> <details> <summary><b>How the header above was made</b></summary> <br/>
+
+No design tool and no stock asset. It is hand-written HTML and CSS in build/profile.html, rendered to PNG by a short Playwright script.
+
+Torn paper edges and the binding bleed are clip-path polygons
+The highlighter under the surname is a rotated block with mix-blend-mode: multiply
+Hand-drawn rules are flat ellipses with only a top border, so the stroke bows the way a hand does
+The spider is eight border-radius arcs, a body and a one-pixel thread
+Three colours in total, every text pair checked against WCAG AA
 </details>
 <div align="center">
 
 Open to software engineering roles, collaborations and genuinely hard problems.
 
-linkedin.com/in/mayureshkhamkar · mayureshkhamkar16@gmail.com
+gigbaseapp.com · linkedin.com/in/mayureshkhamkar · mayureshkhamkar16@gmail.com
 
 </div>
