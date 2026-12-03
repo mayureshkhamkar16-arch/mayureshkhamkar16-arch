@@ -1,0 +1,545 @@
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const intro = $('intro');
+  const form = $('nameForm');
+  const input = $('nameInput');
+  const error = $('nameError');
+  const gift = $('gift');
+  const giftName = $('giftName');
+  const garden = $('garden');
+  const sweater = $('sweater');
+  const song = $('song');
+  const musicBtn = $('music');
+  const toast = $('toast');
+
+  let currentName = '';
+  let runId = 0; // cancels an in-flight build when a new one starts
+
+  // Same rule as clean_name() in index.php
+  const cleanName = (raw) =>
+    raw.replace(/[^\p{L}\p{M}\s.'\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+
+  const graphemes = (s) =>
+    'Segmenter' in Intl
+      ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), (x) => x.segment)
+      : Array.from(s);
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  /* ------------------------------------------------------------------ */
+  /* Background petals                                                   */
+  /* ------------------------------------------------------------------ */
+  function startPetals() {
+    if (reduceMotion) return;
+    const c = $('petals');
+    const ctx = c.getContext('2d');
+    const colors = ['#f4b6c2', '#f9d0d8', '#eaa3b3', '#fde2e4', '#e8c3dd'];
+    let w, h, dpr;
+    const petals = [];
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.clientWidth; h = c.clientHeight;
+      c.width = w * dpr; c.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    addEventListener('resize', resize);
+
+    const count = Math.min(26, Math.round(w / 40));
+    for (let i = 0; i < count; i++) {
+      petals.push({
+        x: rand(0, w), y: rand(-h, h), r: rand(5, 10), rot: rand(0, Math.PI * 2),
+        vy: rand(0.25, 0.7), vr: rand(-0.02, 0.02), sway: rand(0.4, 1.2), phase: rand(0, 6), color: pick(colors),
+      });
+    }
+
+    const tick = (t) => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of petals) {
+        p.y += p.vy;
+        p.rot += p.vr;
+        const x = p.x + Math.sin(t / 1400 + p.phase) * 18 * p.sway;
+        if (p.y > h + 20) { p.y = -20; p.x = rand(0, w); }
+        ctx.save();
+        ctx.translate(x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = 0.75;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Garden (procedural SVG flowers)                                     */
+  /* ------------------------------------------------------------------ */
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  const PETAL_SETS = [
+    { fill: '#f7a8b8', edge: '#e48499', inner: '#fcd3dc' }, // pink
+    { fill: '#fbc4a6', edge: '#ee9f7c', inner: '#fde0cf' }, // peach
+    { fill: '#cdb4f0', edge: '#a98ad8', inner: '#e7dafb' }, // lavender
+    { fill: '#fff8f0', edge: '#e9d6cc', inner: '#ffffff' }, // cream
+    { fill: '#e8798f', edge: '#c9566f', inner: '#f6aebb' }, // rose
+  ];
+
+  // x, height, lean (viewBox units, ground at y=700). Tall at the sides, short bouquet in front.
+  const LAYOUT = [
+    [40, 430, 30], [120, 520, 18], [205, 380, 40], [285, 260, 30], [165, 250, -10],
+    [960, 440, -30], [880, 530, -18], [795, 370, -40], [715, 250, -28], [835, 240, 12],
+    [395, 120, 10], [455, 90, -6], [520, 130, 8], [585, 95, -10], [640, 120, -14], [345, 70, 4], [690, 75, -4],
+  ];
+
+  function petalPath(r, w) {
+    return `M0 0 C ${w} ${-r * 0.3}, ${w} ${-r * 0.9}, 0 ${-r} C ${-w} ${-r * 0.9}, ${-w} ${-r * 0.3}, 0 0Z`;
+  }
+
+  function grow(node, keyframes, opts) {
+    if (reduceMotion) return;
+    node.animate(keyframes, { fill: 'backwards', easing: SPRING, ...opts });
+  }
+
+  function buildFlower(x, h, lean, delay) {
+    const set = pick(PETAL_SETS);
+    const short = h < 200;
+    const type = short ? pick(['daisy', 'cosmos', 'tulip']) : pick(['cosmos', 'cosmos', 'daisy', 'tulip']);
+    const size = short ? rand(26, 36) : rand(34, 48);
+
+    const root = el('g', { transform: `translate(${x} 700)` }, garden);
+    const flower = el('g', { class: 'flower' }, root);
+    flower.addEventListener('animationend', () => flower.classList.remove('wiggle'));
+    flower.addEventListener('click', () => flower.classList.add('wiggle'));
+
+    // stem
+    const cx = lean * 0.2, cy = -h * 0.55;
+    const stem = el('path', {
+      d: `M0 0 Q ${cx} ${cy} ${lean} ${-h}`,
+      fill: 'none', stroke: '#7fa27e', 'stroke-width': short ? 4 : 5, 'stroke-linecap': 'round',
+    }, flower);
+    const stemMs = short ? 700 : 1200;
+    if (!reduceMotion) {
+      const len = stem.getTotalLength();
+      stem.style.strokeDasharray = len;
+      stem.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+        { duration: stemMs, delay, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'backwards' });
+    }
+
+    // leaves along the stem (quadratic bezier point)
+    const qp = (t) => [2 * (1 - t) * t * cx + t * t * lean, 2 * (1 - t) * t * cy + t * t * -h];
+    const leafCount = short ? 1 : 2;
+    for (let i = 0; i < leafCount; i++) {
+      const t = short ? 0.4 : 0.3 + i * 0.25;
+      const [lx, ly] = qp(t);
+      const side = i % 2 ? -1 : 1;
+      const g = el('g', { transform: `translate(${lx} ${ly}) rotate(${side > 0 ? -35 : -145})` }, flower);
+      const s = short ? 0.6 : 1;
+      const leaf = el('path', {
+        class: 'leaf',
+        d: `M0 0 C ${12 * s} ${-14 * s}, ${36 * s} ${-14 * s}, ${48 * s} 0 C ${36 * s} ${10 * s}, ${12 * s} ${10 * s}, 0 0Z`,
+        fill: '#9bbf98', stroke: '#7fa27e', 'stroke-width': 1,
+      }, g);
+      grow(leaf, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 700, delay: delay + stemMs * t });
+    }
+
+    // head
+    const head = el('g', { transform: `translate(${lean} ${-h})` }, flower);
+    const bloomAt = delay + stemMs - 120;
+
+    if (type === 'tulip') {
+      const parts = [[-22, set.edge], [22, set.edge], [0, set.fill]];
+      parts.forEach(([rot, fill], i) => {
+        const g = el('g', { transform: `rotate(${rot})` }, head);
+        const p = el('path', { class: 'petal', d: petalPath(size * 1.05, size * 0.5), fill, stroke: set.edge, 'stroke-width': 1 }, g);
+        grow(p, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 800, delay: bloomAt + i * 90 });
+      });
+      return;
+    }
+
+    const layers = type === 'daisy'
+      ? [{ n: 14, r: size, w: size * 0.18, fill: set.fill, off: 0 }]
+      : [{ n: 8, r: size, w: size * 0.42, fill: set.fill, off: 0 }, { n: 8, r: size * 0.62, w: size * 0.3, fill: set.inner, off: 22.5 }];
+
+    let k = 0;
+    for (const L of layers) {
+      for (let i = 0; i < L.n; i++) {
+        const g = el('g', { transform: `rotate(${L.off + (360 / L.n) * i})` }, head);
+        const p = el('path', { class: 'petal', d: petalPath(L.r, L.w), fill: L.fill, stroke: set.edge, 'stroke-width': 1 }, g);
+        grow(p, [{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1) rotate(0deg)' }],
+          { duration: 750, delay: bloomAt + k++ * 35 });
+      }
+    }
+    const center = el('circle', { class: 'bud', r: size * 0.24, fill: '#f3c35f', stroke: '#d9a23d', 'stroke-width': 1.5 }, head);
+    grow(center, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 600, delay: bloomAt + k * 35 });
+  }
+
+  function buildGarden() {
+    garden.replaceChildren();
+    LAYOUT.forEach(([x, h, lean], i) => buildFlower(x, h, lean, 150 + i * 110 + rand(0, 120)));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sweater: designed on a tiny grid, then knitted stitch by stitch      */
+  /* ------------------------------------------------------------------ */
+  const COLS = 96, ROWS = 92;
+  const YARN = {
+    body: '#d98a9b',
+    rib: '#b9566f',
+    cream: '#fff4e8',
+    sage: '#8fae8e',
+  };
+  const PALETTE = Object.values(YARN).map((hex) => [
+    parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), hex,
+  ]);
+
+  const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  const DIAMOND = ['..X..', '.XXX.', 'XXXXX', '.XXX.', '..X..'];
+
+  function sweaterPath(ctx) {
+    ctx.beginPath();
+    ctx.moveTo(36, 6);
+    ctx.quadraticCurveTo(48, 17, 60, 6);
+    ctx.lineTo(74, 11); ctx.lineTo(91, 64); ctx.lineTo(79, 68); ctx.lineTo(72, 36);
+    ctx.lineTo(72, 88); ctx.lineTo(24, 88); ctx.lineTo(24, 36);
+    ctx.lineTo(17, 68); ctx.lineTo(5, 64); ctx.lineTo(22, 11);
+    ctx.closePath();
+  }
+
+  function stamp(ctx, bitmap, x0, y0, color) {
+    ctx.fillStyle = color;
+    bitmap.forEach((row, y) => [...row].forEach((ch, x) => ch === 'X' && ctx.fillRect(x0 + x, y0 + y, 1, 1)));
+  }
+
+  // Pick the biggest font that fits the chest, trying 1 line then a balanced 2-line split.
+  function fitName(ctx, name) {
+    const options = [[name]];
+    const words = name.split(' ');
+    if (words.length > 1) {
+      let best = null;
+      for (let i = 1; i < words.length; i++) {
+        const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+        const diff = Math.abs(a.length - b.length);
+        if (!best || diff < best.diff) best = { lines: [a, b], diff };
+      }
+      options.push(best.lines);
+    }
+    let winner = { lines: [name], size: 7 };
+    for (const lines of options) {
+      for (let size = 17; size >= 7; size--) {
+        ctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+        const fits = lines.every((l) => ctx.measureText(l).width <= 44) && lines.length * size * 1.05 <= 34;
+        if (fits) { if (size > winner.size) winner = { lines, size }; break; }
+      }
+    }
+    return winner;
+  }
+
+  function designGrid(name) {
+    const c = document.createElement('canvas');
+    c.width = COLS; c.height = ROWS;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+
+    sweaterPath(ctx);
+    ctx.fillStyle = YARN.body;
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+
+    // Fair Isle bands
+    for (let x = 0; x < COLS; x += 2) { ctx.fillStyle = YARN.cream; ctx.fillRect(x, 19, 1, 1); ctx.fillRect(x + 1, 29, 1, 1); }
+    for (let x = 1; x < COLS; x += 10) stamp(ctx, HEART, x, 21, YARN.cream);
+    for (let x = 0; x < COLS; x += 2) { ctx.fillStyle = YARN.sage; ctx.fillRect(x, 72, 1, 1); ctx.fillRect(x + 1, 80, 1, 1); }
+    for (let x = 2; x < COLS; x += 8) stamp(ctx, DIAMOND, x, 74, YARN.sage);
+
+    // ribbing: hem, cuffs, neckline
+    ctx.strokeStyle = YARN.rib;
+    ctx.lineCap = 'butt';
+    ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(20, 88); ctx.lineTo(76, 88); ctx.stroke();
+    ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(5, 64); ctx.lineTo(17, 68); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(91, 64); ctx.lineTo(79, 68); ctx.stroke();
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(36, 6); ctx.quadraticCurveTo(48, 17, 60, 6); ctx.stroke();
+
+    // the name
+    const { lines, size } = fitName(ctx, name);
+    ctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    ctx.fillStyle = YARN.cream;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lh = size * 1.05;
+    lines.forEach((l, i) => ctx.fillText(l, 48, 51 + (i - (lines.length - 1) / 2) * lh));
+    ctx.restore();
+
+    // snap every cell to a yarn colour (or empty)
+    const data = ctx.getImageData(0, 0, COLS, ROWS).data;
+    const grid = new Array(COLS * ROWS);
+    for (let i = 0; i < grid.length; i++) {
+      const o = i * 4;
+      if (data[o + 3] < 128) { grid[i] = null; continue; }
+      let best = null, bd = Infinity;
+      for (const [r, g, b, hex] of PALETTE) {
+        const d = (data[o] - r) ** 2 + (data[o + 1] - g) ** 2 + (data[o + 2] - b) ** 2;
+        if (d < bd) { bd = d; best = hex; }
+      }
+      grid[i] = best;
+    }
+    return grid;
+  }
+
+  const shade = (hex, amt) => {
+    const n = parseInt(hex.slice(1), 16);
+    const f = (v) => Math.max(0, Math.min(255, Math.round(v + amt)));
+    return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+  };
+
+  // One pre-rendered "V" stitch per colour, slightly taller than its cell so rows overlap like real knit.
+  function makeSprites(cw, ch) {
+    const sprites = {};
+    for (const hex of Object.values(YARN)) {
+      const s = document.createElement('canvas');
+      s.width = Math.ceil(cw); s.height = Math.ceil(ch * 1.5);
+      const x = s.getContext('2d');
+      const grad = x.createLinearGradient(0, 0, 0, s.height);
+      grad.addColorStop(0, shade(hex, 28));
+      grad.addColorStop(0.55, hex);
+      grad.addColorStop(1, shade(hex, -34));
+      x.fillStyle = grad;
+      x.strokeStyle = shade(hex, -48);
+      x.lineWidth = Math.max(0.5, cw * 0.06);
+      for (const side of [-1, 1]) {
+        x.beginPath();
+        x.ellipse(cw * (0.5 + side * 0.2), ch * 0.75, cw * 0.26, ch * 0.62, side * 0.5, 0, Math.PI * 2);
+        x.fill();
+        x.stroke();
+      }
+      sprites[hex] = s;
+    }
+    return sprites;
+  }
+
+  const knit = { grid: null, rowsDone: 0, k: null };
+
+  // Resizing the canvas clears it, so callers redraw finished rows after this.
+  function sizeSweater() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    sweater.width = Math.round(sweater.clientWidth * dpr);
+    sweater.height = Math.round(sweater.clientHeight * dpr);
+    const cw = sweater.width / COLS, ch = sweater.height / ROWS;
+    knit.k = { ctx: sweater.getContext('2d'), cw, ch, sprites: makeSprites(cw, ch) };
+    return knit.k;
+  }
+
+  function drawRow(k, row) {
+    const y = ROWS - 1 - row; // knit bottom-up
+    for (let x = 0; x < COLS; x++) {
+      const hex = knit.grid[y * COLS + x];
+      if (hex) k.ctx.drawImage(k.sprites[hex], x * k.cw, (y - 0.5) * k.ch);
+    }
+  }
+
+  function redrawSweater() {
+    if (!knit.grid) return;
+    const k = sizeSweater();
+    for (let r = 0; r < knit.rowsDone; r++) drawRow(k, r);
+  }
+
+  function knitSweater(name, id, duration) {
+    knit.grid = designGrid(name);
+    knit.rowsDone = 0;
+    const k = sizeSweater();
+    k.ctx.clearRect(0, 0, sweater.width, sweater.height);
+
+    return new Promise((resolve) => {
+      if (reduceMotion) {
+        for (let r = 0; r < ROWS; r++) drawRow(k, r);
+        knit.rowsDone = ROWS;
+        return resolve();
+      }
+      const start = performance.now();
+      const step = (now) => {
+        if (id !== runId) return resolve();
+        const target = Math.min(ROWS, Math.ceil(((now - start) / duration) * ROWS));
+        while (knit.rowsDone < target) drawRow(knit.k, knit.rowsDone++); // knit.k is swapped on resize
+        knit.rowsDone < ROWS ? requestAnimationFrame(step) : resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  let resizeTimer;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redrawSweater, 150);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Name letters                                                        */
+  /* ------------------------------------------------------------------ */
+  function writeName(name) {
+    giftName.replaceChildren();
+    giftName.setAttribute('aria-label', name);
+    graphemes(name).forEach((g, i) => {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = g === ' ' ? ' ' : g;
+      s.style.animationDelay = `${300 + i * 90}ms`;
+      giftName.appendChild(s);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Music                                                               */
+  /* ------------------------------------------------------------------ */
+  function setPlaying(on) { musicBtn.setAttribute('aria-pressed', String(on)); }
+
+  function fadeIn(audio, to = 0.8, ms = 2500) {
+    audio.volume = 0;
+    const t0 = performance.now();
+    const f = (t) => {
+      const p = Math.min(1, (t - t0) / ms);
+      audio.volume = to * p;
+      if (p < 1 && !audio.paused) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }
+
+  function playSong() {
+    if (!song) return;
+    musicBtn.hidden = false;
+    if (!song.paused) return;
+    song.play().then(() => { setPlaying(true); fadeIn(song); }).catch(() => setPlaying(false));
+  }
+
+  if (song) {
+    musicBtn.addEventListener('click', () => {
+      if (song.paused) playSong();
+      else { song.pause(); setPlaying(false); }
+    });
+    song.addEventListener('error', () => { musicBtn.hidden = true; });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sparkle burst on tap                                                */
+  /* ------------------------------------------------------------------ */
+  let sparks = 0;
+  function burst(x, y, n = 8) {
+    if (reduceMotion || sparks > 60) return;
+    const glyphs = ['💗', '🌸', '✿', '💕', '✨'];
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      s.textContent = pick(glyphs);
+      s.style.left = `${x - 10}px`;
+      s.style.top = `${y - 10}px`;
+      document.body.appendChild(s);
+      sparks++;
+      const a = (Math.PI * 2 * i) / n + rand(-0.3, 0.3);
+      const d = rand(50, 110);
+      s.animate([
+        { transform: 'translate(0,0) scale(0.4)', opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 30}px) scale(1) rotate(${rand(-40, 40)}deg)`, opacity: 0 },
+      ], { duration: rand(800, 1200), easing: 'cubic-bezier(0.22,1,0.36,1)' }).onfinish = () => { s.remove(); sparks--; };
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Flow                                                                */
+  /* ------------------------------------------------------------------ */
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(() => { toast.hidden = true; }, 2400);
+  }
+
+  async function openGift(name) {
+    const id = ++runId;
+    currentName = name;
+    document.title = `For ${name} ✿`;
+    history.replaceState(null, '', `?name=${encodeURIComponent(name)}`);
+
+    intro.classList.add('leaving');
+    await new Promise((r) => setTimeout(r, reduceMotion ? 0 : 500));
+    if (id !== runId) return;
+    intro.hidden = true;
+    gift.hidden = false;
+    gift.classList.remove('done');
+
+    writeName(name);
+    buildGarden();
+    await knitSweater(name, id, 4200);
+    if (id !== runId) return;
+    gift.classList.add('done');
+    const r = sweater.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 14);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = cleanName(input.value);
+    if (!name) {
+      error.hidden = false;
+      input.focus();
+      input.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+      return;
+    }
+    error.hidden = true;
+    playSong(); // must run inside the click/submit gesture for autoplay rules
+    openGift(name);
+  });
+
+  input.addEventListener('input', () => { error.hidden = true; });
+
+  $('again').addEventListener('click', () => {
+    runId++;
+    gift.hidden = true;
+    intro.hidden = false;
+    intro.classList.remove('leaving');
+    input.value = currentName;
+    input.select();
+  });
+
+  $('share').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}?name=${encodeURIComponent(currentName)}`;
+    const data = { title: `For ${currentName} ✿`, text: 'Something made just for you. Sound on 🎧', url };
+    try {
+      if (navigator.share) { await navigator.share(data); return; }
+      await navigator.clipboard.writeText(url);
+      showToast('Link copied ✿');
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // user closed the share sheet
+      window.prompt('Copy this link:', url);
+    }
+  });
+
+  sweater.addEventListener('click', () => {
+    sweater.classList.remove('hug');
+    void sweater.offsetWidth; // restart the CSS animation
+    sweater.classList.add('hug');
+  });
+
+  gift.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    burst(e.clientX, e.clientY);
+  });
+
+  startPetals();
+  if (!document.body.dataset.name) input.focus({ preventScroll: true });
+})();
