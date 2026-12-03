@@ -1,0 +1,1 @@
+Source files for the profile visual. README.md is the GitHub-rendered profile. assets/motion.gif is the animated 3D-inspired visual. Run render.py from an environment with Playwright installed to create assets/profile-preview.png.
