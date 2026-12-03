@@ -442,9 +442,9 @@
         return resolve();
       }
       const start = performance.now();
-      const step = (now) => {
+      const step = () => {
         if (id !== runId) return resolve();
-        const target = Math.min(ROWS, Math.ceil(((now - start) / duration) * ROWS));
+        const target = Math.min(ROWS, Math.ceil(((performance.now() - start) / duration) * ROWS));
         while (knit.rowsDone < target) drawRow(knit.k, knit.rowsDone++); // knit.k is swapped on resize
         knit.rowsDone < ROWS ? requestAnimationFrame(step) : resolve();
       };
