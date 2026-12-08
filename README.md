@@ -1,7 +1,4 @@
 <div align="center">
-
-<img src="assets/hero-mountain.jpg" width="100%" alt="Alpine village hero banner" />
-
 # Mayuresh Khamkar
 
 </div>
