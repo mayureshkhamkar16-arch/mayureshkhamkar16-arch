@@ -12,18 +12,6 @@ Software engineer, designer, and motion. Based in India. I build full stack web 
 
 ## Work
 
-### SignBridge
-
-Real-time accessible video platform with sign-language recognition. Built so deaf and hard-of-hearing users are not an afterthought. Real-time stream handling, recognition pipeline, accessibility-first interface.
-
-Python, Machine Learning, WebRTC, Accessibility.
-
-### Prompt Forge
-
-A specialist agent that converts loose intent into structured, model-aware prompts across multiple AI runtimes. Context compression, role priming, and refusal-resistance patterns. Ships inside one-for-all.
-
-Python standard library, Markdown, MIT.
-
 ### one-for-all
 
 Master orchestrator skill for Claude Code. Replaces attaching ten skills with one. Auto-routes a free-text task, dispatches 60 specialist agents, ships through 14 release gates, and gives legal guidance for 37+ jurisdictions. Zero dependencies.
@@ -33,6 +21,20 @@ Python standard library, Claude Code plugin, MIT.
 [**github.com/mayureshkhamkar16-arch/one-for-all** &rarr;](https://github.com/mayureshkhamkar16-arch/one-for-all)
 
 Full case studies at [**gigbaseapp.com**](https://gigbaseapp.com).
+
+
+### Prompt Forge
+
+A specialist agent that converts loose intent into structured, model-aware prompts across multiple AI runtimes. Context compression, role priming, and refusal-resistance patterns. Ships inside one-for-all.
+
+Python standard library, Markdown, MIT.
+
+### SignBridge
+
+Real-time accessible video platform with sign-language recognition. Built so deaf and hard-of-hearing users are not an afterthought. Real-time stream handling, recognition pipeline, accessibility-first interface.
+
+Python, Machine Learning, WebRTC, Accessibility.
+
 
 ---
 
