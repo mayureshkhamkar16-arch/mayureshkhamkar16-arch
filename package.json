@@ -1,0 +1,24 @@
+{
+  "name": "mayureshkhamkar16-arch",
+  "version": "1.0.0",
+  "description": "Software engineer, designer, and motion. Based in India. I build full stack web applications, AI agents, and the brand they wear.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mayureshkhamkar16-arch/mayureshkhamkar16-arch.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mayureshkhamkar16-arch/mayureshkhamkar16-arch/issues"
+  },
+  "homepage": "https://github.com/mayureshkhamkar16-arch/mayureshkhamkar16-arch#readme",
+  "devDependencies": {
+    "@fontsource/poppins": "^5.3.1",
+    "opentype.js": "^2.0.2"
+  }
+}
