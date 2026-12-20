@@ -38,7 +38,7 @@ function line(runs, size = 100) {
 
 const out = {
   word: line([['one-for-', 700, 'ink'], ['all', 700, 'accent']]),
-  sig: line([['Skill by ', 500, 'ink'], ['Mayuresh', 600, 'accent']]),
+  sig: line([['Skill by ', 500, 'ink'], ['Mayuresh', 700, 'accent']]),
 };
 fs.writeFileSync('logo-build/assets/glyphs.json', JSON.stringify(out));
 console.log('word', out.word.glyphs.length, out.word.box, 'sig', out.sig.glyphs.length, out.sig.box);
