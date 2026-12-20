@@ -1,0 +1,55 @@
+{
+ "bpm": 89.964,
+ "period": 0.666933,
+ "offset": 0.0,
+ "beats": [
+  0.0,
+  0.66693,
+  1.33387,
+  2.0008,
+  2.66773,
+  3.33467,
+  4.0016,
+  4.66853,
+  5.33547,
+  6.0024,
+  6.66933,
+  7.33627,
+  8.0032
+ ],
+ "detected": [
+  2.6693,
+  3.3333,
+  4.0,
+  4.6693,
+  5.336
+ ],
+ "fit_inliers": 5,
+ "fit_residual_ms": 1.25,
+ "sections": [
+  {
+   "name": "intro",
+   "beat": 0
+  },
+  {
+   "name": "main",
+   "beat": 4
+  },
+  {
+   "name": "end",
+   "beat": 8
+  }
+ ],
+ "source": "synth lofi D major 90.0 bpm (beats.py), grid measured on the drum stem",
+ "downbeats": [
+  0.0,
+  2.66773,
+  5.33547,
+  8.0032
+ ],
+ "bar_energy": [
+  0.0918,
+  0.1239
+ ],
+ "duration": 8.0
+}
